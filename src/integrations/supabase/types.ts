@@ -308,6 +308,188 @@ export type Database = {
           },
         ]
       }
+      gg_contratos: {
+        Row: {
+          atualizado_em: string
+          cancelado_em: string | null
+          cliente_id: string | null
+          criado_em: string
+          dia_vencimento: number | null
+          fechado_em: string
+          fim: string | null
+          forma_pagamento: string | null
+          id: string
+          inicio: string
+          lead_id: string | null
+          link_contrato: string | null
+          observacoes: string | null
+          organizacao_id: string
+          parcelas: number
+          responsavel_comercial: string | null
+          responsavel_conta: string | null
+          status: string
+          tipo: string
+          titulo: string
+          valor_mensal: number | null
+          valor_total: number | null
+        }
+        Insert: {
+          atualizado_em?: string
+          cancelado_em?: string | null
+          cliente_id?: string | null
+          criado_em?: string
+          dia_vencimento?: number | null
+          fechado_em?: string
+          fim?: string | null
+          forma_pagamento?: string | null
+          id?: string
+          inicio: string
+          lead_id?: string | null
+          link_contrato?: string | null
+          observacoes?: string | null
+          organizacao_id: string
+          parcelas?: number
+          responsavel_comercial?: string | null
+          responsavel_conta?: string | null
+          status?: string
+          tipo: string
+          titulo: string
+          valor_mensal?: number | null
+          valor_total?: number | null
+        }
+        Update: {
+          atualizado_em?: string
+          cancelado_em?: string | null
+          cliente_id?: string | null
+          criado_em?: string
+          dia_vencimento?: number | null
+          fechado_em?: string
+          fim?: string | null
+          forma_pagamento?: string | null
+          id?: string
+          inicio?: string
+          lead_id?: string | null
+          link_contrato?: string | null
+          observacoes?: string | null
+          organizacao_id?: string
+          parcelas?: number
+          responsavel_comercial?: string | null
+          responsavel_conta?: string | null
+          status?: string
+          tipo?: string
+          titulo?: string
+          valor_mensal?: number | null
+          valor_total?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "gg_contratos_cliente_id_fkey"
+            columns: ["cliente_id"]
+            isOneToOne: false
+            referencedRelation: "clientes_lustro"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "gg_contratos_lead_id_fkey"
+            columns: ["lead_id"]
+            isOneToOne: false
+            referencedRelation: "leads_lustro"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "gg_contratos_organizacao_id_fkey"
+            columns: ["organizacao_id"]
+            isOneToOne: false
+            referencedRelation: "gg_organizacoes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      gg_despesas: {
+        Row: {
+          atualizado_em: string
+          categoria: string
+          cliente_id: string | null
+          comprovante: string | null
+          criado_em: string
+          data: string
+          descricao: string
+          forma_pagamento: string | null
+          id: string
+          natureza: string
+          observacoes: string | null
+          organizacao_id: string
+          origem_id: string | null
+          pago_em: string | null
+          recorrente: boolean
+          responsavel: string | null
+          status: string
+          valor: number
+        }
+        Insert: {
+          atualizado_em?: string
+          categoria: string
+          cliente_id?: string | null
+          comprovante?: string | null
+          criado_em?: string
+          data: string
+          descricao: string
+          forma_pagamento?: string | null
+          id?: string
+          natureza: string
+          observacoes?: string | null
+          organizacao_id: string
+          origem_id?: string | null
+          pago_em?: string | null
+          recorrente?: boolean
+          responsavel?: string | null
+          status?: string
+          valor: number
+        }
+        Update: {
+          atualizado_em?: string
+          categoria?: string
+          cliente_id?: string | null
+          comprovante?: string | null
+          criado_em?: string
+          data?: string
+          descricao?: string
+          forma_pagamento?: string | null
+          id?: string
+          natureza?: string
+          observacoes?: string | null
+          organizacao_id?: string
+          origem_id?: string | null
+          pago_em?: string | null
+          recorrente?: boolean
+          responsavel?: string | null
+          status?: string
+          valor?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "gg_despesas_cliente_id_fkey"
+            columns: ["cliente_id"]
+            isOneToOne: false
+            referencedRelation: "clientes_lustro"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "gg_despesas_organizacao_id_fkey"
+            columns: ["organizacao_id"]
+            isOneToOne: false
+            referencedRelation: "gg_organizacoes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "gg_despesas_origem_id_fkey"
+            columns: ["origem_id"]
+            isOneToOne: false
+            referencedRelation: "gg_despesas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       gg_membros: {
         Row: {
           criado_em: string
@@ -369,6 +551,108 @@ export type Database = {
           slug?: string
         }
         Relationships: []
+      }
+      gg_rateios: {
+        Row: {
+          criado_em: string
+          data: string | null
+          despesa_id: string
+          id: string
+          organizacao_id: string
+          valor: number
+        }
+        Insert: {
+          criado_em?: string
+          data?: string | null
+          despesa_id: string
+          id?: string
+          organizacao_id: string
+          valor: number
+        }
+        Update: {
+          criado_em?: string
+          data?: string | null
+          despesa_id?: string
+          id?: string
+          organizacao_id?: string
+          valor?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "gg_rateios_despesa_id_fkey"
+            columns: ["despesa_id"]
+            isOneToOne: false
+            referencedRelation: "gg_despesas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "gg_rateios_organizacao_id_fkey"
+            columns: ["organizacao_id"]
+            isOneToOne: false
+            referencedRelation: "gg_organizacoes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      gg_recebiveis: {
+        Row: {
+          atualizado_em: string
+          contrato_id: string
+          criado_em: string
+          id: string
+          numero: number
+          observacoes: string | null
+          organizacao_id: string
+          recebido_em: string | null
+          status: string
+          valor: number
+          valor_recebido: number
+          vencimento: string
+        }
+        Insert: {
+          atualizado_em?: string
+          contrato_id: string
+          criado_em?: string
+          id?: string
+          numero?: number
+          observacoes?: string | null
+          organizacao_id: string
+          recebido_em?: string | null
+          status?: string
+          valor: number
+          valor_recebido?: number
+          vencimento: string
+        }
+        Update: {
+          atualizado_em?: string
+          contrato_id?: string
+          criado_em?: string
+          id?: string
+          numero?: number
+          observacoes?: string | null
+          organizacao_id?: string
+          recebido_em?: string | null
+          status?: string
+          valor?: number
+          valor_recebido?: number
+          vencimento?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "gg_recebiveis_contrato_id_fkey"
+            columns: ["contrato_id"]
+            isOneToOne: false
+            referencedRelation: "gg_contratos"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "gg_recebiveis_organizacao_id_fkey"
+            columns: ["organizacao_id"]
+            isOneToOne: false
+            referencedRelation: "gg_organizacoes"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       gg_user_roles: {
         Row: {

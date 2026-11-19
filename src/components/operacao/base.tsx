@@ -130,8 +130,8 @@ export function Cabecalho({
     <header className="mb-6 flex flex-wrap items-end justify-between gap-4">
       <div>
         <p className="label-secao mb-2">Grupo GG / Gestão</p>
-        <h1 className="font-display text-3xl">{titulo}</h1>
-        <p className="mt-2 max-w-2xl text-sm text-muted">{descricao}</p>
+        <h1 className="font-display text-[26px] font-bold">{titulo}</h1>
+        <p className="mt-2 max-w-2xl text-[12px] text-muted">{descricao}</p>
       </div>
       <div className="flex flex-wrap gap-2">{children}</div>
     </header>
@@ -147,10 +147,10 @@ export function Cards({
       {itens.map((i) => (
         <div
           key={i.titulo}
-          className="rounded-lg border border-line bg-bg-card p-5"
+          className="min-h-[120px] rounded-lg border border-line bg-bg-card p-5 transition-colors hover:border-line-forte"
         >
           <p className="label-secao">{i.titulo}</p>
-          <p className="num mt-3 font-display text-3xl">{i.valor}</p>
+          <p className="num mt-3 font-display text-[27px] font-bold">{i.valor}</p>
           {i.detalhe && <p className="mt-2 text-xs text-muted">{i.detalhe}</p>}
         </div>
       ))}

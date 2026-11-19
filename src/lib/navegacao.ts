@@ -15,6 +15,8 @@ import {
   Target,
   UserPlus,
   Wallet,
+  TrendingUp,
+  Receipt,
   type LucideIcon,
 } from "lucide-react";
 
@@ -54,9 +56,16 @@ export const NAVEGACAO: GrupoNav[] = [
     secao: "Gestão",
     itens: [
       { href: "/operacional/clientes", rotulo: "Clientes", descricao: "clientes ativos e recém-convertidos", icone: UserPlus },
-      { href: "/financeiro", rotulo: "Financeiro", descricao: "receitas, despesas e resultado", icone: Wallet },
       { href: "/metas/comercial", rotulo: "Metas comerciais", descricao: "reuniões, vendas e faturamento do time", icone: Target },
       { href: "/metas/financeiro", rotulo: "Metas financeiras", descricao: "faturamento, margem e caixa", icone: Coins },
+    ],
+  },
+  {
+    secao: "Financeiro",
+    itens: [
+      { href: "/financeiro/receitas", rotulo: "Receitas", descricao: "contratos MRR e TCV, cobranças e recebimentos", icone: TrendingUp },
+      { href: "/financeiro/despesas", rotulo: "Despesas", descricao: "fixas, variáveis e rateio do grupo", icone: Receipt },
+      { href: "/financeiro", rotulo: "Lançamentos e resultado", descricao: "lançamentos antigos e resultado do período", icone: Wallet },
     ],
   },
   {

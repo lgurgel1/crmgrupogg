@@ -11,24 +11,24 @@
    ============================================================ */
 
 :root {
-  --bg: #0b0d12;
-  --bg-soft: #11141c;
-  --bg-card: #171b25;
-  --line: #292f3d;
-  --line-soft: #1c212c;
-  --line-forte: #3a4253;
+  --bg: oklch(0.15 0.016 265);
+  --bg-soft: oklch(0.174 0.027 263);
+  --bg-card: oklch(0.2 0.026 262);
+  --line: oklch(0.3 0.04 261);
+  --line-soft: oklch(0.24 0.032 262);
+  --line-forte: oklch(0.38 0.045 260);
   --red: #5b8cff;
-  --text: #f5f7fa;
-  --muted: #98a2b3;
-  --dim: #667085;
+  --text: oklch(0.975 0.005 255);
+  --muted: oklch(0.7 0.03 258);
+  --dim: oklch(0.56 0.03 258);
 
   /* semanticas, permitidas apenas em indicador de resultado */
-  --ok: #22c55e;
-  --perigo: #ef4444;
+  --ok: oklch(0.72 0.12 163);
+  --perigo: oklch(0.66 0.17 24);
   --empresa-gg: #5b8cff;
   --empresa-lustro: #e31e24;
   --empresa-voatech: #f97316;
-  --warn: #f59e0b;
+  --warn: oklch(0.8 0.12 80);
 
   color-scheme: dark;
 }
@@ -48,8 +48,8 @@
   --color-perigo: var(--perigo);
   --color-warn: var(--warn);
 
-  --font-sans: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
-  --font-display: "Inter", "Segoe UI", system-ui, sans-serif;
+  --font-sans: "Manrope", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-display: "Manrope", "Segoe UI", system-ui, sans-serif;
   --font-mono: ui-monospace, "Cascadia Mono", "Segoe UI Mono", Menlo, monospace;
 
   --radius-card: 8px;
@@ -68,7 +68,7 @@ body {
 body {
   background: var(--bg);
   color: var(--text);
-  font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  font-family: "Manrope", "Segoe UI", system-ui, -apple-system, sans-serif;
   font-weight: 400;
   -webkit-font-smoothing: antialiased;
 }
@@ -81,14 +81,14 @@ body {
 /* ---------- tipografia utilitaria ---------- */
 
 .font-display {
-  font-family: "Inter", "Segoe UI", system-ui, sans-serif;
+  font-family: "Manrope", "Segoe UI", system-ui, sans-serif;
 }
 
 .label-secao {
   text-transform: uppercase;
-  letter-spacing: 0.18em;
-  font-size: 11px;
-  font-weight: 600;
+  letter-spacing: 1.5px;
+  font-size: 10px;
+  font-weight: 700;
   color: var(--dim);
 }
 
@@ -238,3 +238,10 @@ input[type="number"] {
   .anim-tela, .anim-fade { animation: none; }
   * { transition-duration: 0ms !important; }
 }
+
+/* Visual dos CRMs Eduardo / Lucas Garage: superfícies azul-grafite, sombra de painel suave */
+:root { --shadow-painel: 0 8px 30px oklch(0.05 0.01 260 / 0.22); }
+body { font-size: 14px; }
+.rounded-lg.border.bg-bg-card { box-shadow: var(--shadow-painel); }
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-thumb { background: var(--line); border-radius: 8px; }

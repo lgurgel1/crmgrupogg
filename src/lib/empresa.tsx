@@ -3,7 +3,7 @@
  * A escolha vai em todo pedido ao banco pelo header x-gg-org; o próprio banco
  * filtra as leituras e define a empresa dos registros novos.
  */
-import { useEffect, useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { supabase } from "@/integrations/supabase/client";
 
 export type Empresa = { id: string; slug: string; nome: string; cor: string; consolidadora: boolean };
@@ -71,4 +71,19 @@ export function useAoTrocarEmpresa(efeito: () => void) {
     if (id) efeito();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
+}
+
+/** Lista de empresas + a escolhida no seletor, para telas que precisam saber se é a visão consolidada. */
+export function useEmpresas() {
+  const id = useEmpresaId();
+  const [lista, setLista] = useState<Empresa[]>([]);
+  useEffect(() => {
+    let vivo = true;
+    carregarEmpresas().then((l) => vivo && setLista(l)).catch(() => undefined);
+    return () => {
+      vivo = false;
+    };
+  }, []);
+  const atualEmpresa = lista.find((e) => e.id === id) ?? null;
+  return { lista, atual: atualEmpresa, operacionais: lista.filter((e) => !e.consolidadora), grupo: lista.find((e) => e.consolidadora) ?? null };
 }

@@ -36,7 +36,7 @@ export function Casca({
       <div
         className={cn(
           "flex h-dvh flex-col transition-[padding] duration-200",
-          recolhida ? "pl-[62px]" : "pl-[62px] md:pl-[244px]",
+          recolhida ? "pl-[62px]" : "pl-[62px] md:pl-[236px]",
         )}
       >
         <BarraSuperior email={email} />

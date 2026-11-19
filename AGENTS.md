@@ -36,3 +36,4 @@ use the editor.
 - Respondi webhooks live under `src/routes/api/public/webhook/*` and verify `RESPONDI_WEBHOOK_TOKEN` (or a panel session bearer token for reprocessing) inside the handler.
 - tsconfig keeps `exactOptionalPropertyTypes`, `noUncheckedIndexedAccess` and `noPropertyAccessFromIndexSignature` off so the imported code compiles unchanged.
 - Multi-company: every main `*_lustro` table has `organizacao_id`; the browser sends the chosen company in the `x-gg-org` header (`@/lib/empresa`), and RLS (`gg_tem_acesso` + `gg_no_escopo`) filters reads while the `gg_definir_org` trigger stamps inserts. Never filter by company only in the client.
+- Financial math (MRR/TCV, receivables, expense totals, rateio) lives only in pure functions in `src/lib/financeiro-gg.ts` with tests in `src/test/financeiro-gg.test.ts`; screens just render their output so the rules stay testable.

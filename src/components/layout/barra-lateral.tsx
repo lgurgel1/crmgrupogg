@@ -25,12 +25,12 @@ export function BarraLateral({
     <aside
       className={cn(
         "fixed inset-y-0 left-0 z-40 flex flex-col border-r border-line bg-bg-soft transition-[width] duration-200",
-        recolhida ? "w-[62px]" : "w-[244px] max-md:w-[62px]",
+        recolhida ? "w-[62px]" : "w-[236px] max-md:w-[62px]",
       )}
     >
       <div
         className={cn(
-          "flex h-[60px] shrink-0 items-center border-b border-line max-md:justify-center max-md:px-0",
+          "flex h-[74px] shrink-0 items-center border-b border-line max-md:justify-center max-md:px-0",
           recolhida ? "justify-center px-0" : "px-5",
         )}
       >
@@ -64,7 +64,7 @@ export function BarraLateral({
               recolhida ? (
                 <div className="mx-3 my-2 border-t border-line-soft" />
               ) : (
-                <p className="label-secao mt-4 mb-1.5 px-5 max-md:hidden">{grupo.secao}</p>
+                <p className="label-secao mt-5 mb-2 px-6 max-md:hidden">{grupo.secao}</p>
               )
             ) : null}
 
@@ -78,14 +78,11 @@ export function BarraLateral({
                   title={item.rotulo}
                   aria-label={item.rotulo}
                   className={cn(
-                    "relative mx-2 flex h-9 items-center gap-2.5 rounded-[7px] text-[13px] transition-colors duration-150 max-md:justify-center max-md:px-0",
+                    "relative mx-3 my-0.5 flex h-10 items-center gap-3 rounded-[6px] text-[13px] transition-colors duration-150 max-md:justify-center max-md:px-0",
                     recolhida ? "justify-center px-0" : "px-3",
-                    estaAtivo ? "bg-bg-card font-semibold text-text" : "text-muted hover:bg-bg-card/60 hover:text-text",
+                    estaAtivo ? "bg-[color-mix(in_oklab,var(--red)_22%,var(--bg-card))] font-semibold text-text shadow-[inset_3px_0_var(--red)]" : "text-muted hover:bg-bg-card hover:text-text",
                   )}
                 >
-                  {estaAtivo ? (
-                    <span className="absolute top-1 bottom-1 left-0 w-[2px] rounded-r bg-red" />
-                  ) : null}
                   <Icone
                     className="size-4 shrink-0"
                     style={estaAtivo ? { color: "var(--red)" } : undefined}
