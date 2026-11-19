@@ -1,0 +1,168 @@
+
+
+import { useMemo, useState } from "react";
+import {
+  DndContext,
+  DragOverlay,
+  PointerSensor,
+  TouchSensor,
+  closestCorners,
+  useSensor,
+  useSensors,
+  type DragEndEvent,
+  type DragOverEvent,
+  type DragStartEvent,
+} from "@dnd-kit/core";
+import type { Etapa, Faixa, LeadCompleto, Regra } from "@/lib/crm/tipos";
+import { Coluna } from "@/components/crm/coluna";
+import { CartaoFantasma } from "@/components/crm/cartao-fantasma";
+
+type Colunas = Record<string, string[]>;
+
+export function Quadro({
+  etapas,
+  leads,
+  faixas,
+  regras,
+  aoMover,
+  aoAbrir,
+  aoSalvarValor,
+  aoAgendar,
+  aoAnotar,
+}: {
+  etapas: Etapa[];
+  leads: LeadCompleto[];
+  faixas: Faixa[];
+  regras: Regra[];
+  aoMover: (leadId: string, etapaDestino: string) => void;
+  aoAbrir: (id: string) => void;
+  aoSalvarValor: (id: string, valor: number | null) => void;
+  aoAgendar: (id: string) => void;
+  aoAnotar: (id: string) => void;
+}) {
+  const porId = useMemo(() => new Map(leads.map((l) => [l.id, l])), [leads]);
+
+  const agrupado = useMemo(() => {
+    const mapa: Colunas = {};
+    for (const etapa of etapas) mapa[etapa.id] = [];
+    for (const lead of leads) {
+      if (mapa[lead.etapa_id]) mapa[lead.etapa_id].push(lead.id);
+    }
+    return mapa;
+  }, [etapas, leads]);
+
+  const [rascunho, setRascunho] = useState<Colunas | null>(null);
+  const [arrastando, setArrastando] = useState<string | null>(null);
+
+  const colunas = rascunho ?? agrupado;
+
+  const sensores = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
+    useSensor(TouchSensor, {
+      activationConstraint: { delay: 180, tolerance: 8 },
+    }),
+  );
+
+  function containerDe(id: string, mapa: Colunas) {
+    if (mapa[id]) return id;
+    return Object.keys(mapa).find((chave) => mapa[chave].includes(id));
+  }
+
+  function aoIniciar(evento: DragStartEvent) {
+    setArrastando(String(evento.active.id));
+    setRascunho(agrupado);
+  }
+
+  function aoPassar(evento: DragOverEvent) {
+    const { active, over } = evento;
+    if (!over) return;
+
+    setRascunho((atual) => {
+      const mapa = atual ?? agrupado;
+      const origem = containerDe(String(active.id), mapa);
+      const destino = containerDe(String(over.id), mapa);
+      if (!origem || !destino || origem === destino) return mapa;
+
+      const listaOrigem = mapa[origem].filter((id) => id !== String(active.id));
+      const listaDestino = [...mapa[destino]];
+      const posicao = mapa[destino].indexOf(String(over.id));
+      listaDestino.splice(
+        posicao >= 0 ? posicao : listaDestino.length,
+        0,
+        String(active.id),
+      );
+
+      return { ...mapa, [origem]: listaOrigem, [destino]: listaDestino };
+    });
+  }
+
+  function aoTerminar(evento: DragEndEvent) {
+    const { active, over } = evento;
+    const mapa = rascunho ?? agrupado;
+    const leadId = String(active.id);
+
+    setArrastando(null);
+
+    if (!over) {
+      setRascunho(null);
+      return;
+    }
+
+    const destino = containerDe(String(over.id), mapa);
+    const original = porId.get(leadId)?.etapa_id;
+
+    if (!destino || !original) {
+      setRascunho(null);
+      return;
+    }
+
+    if (destino === original) {
+      // Nunca manter um rascunho após soltar: ele ocultava atualizações reais.
+      setRascunho(null);
+      return;
+    }
+
+    setRascunho(null);
+    aoMover(leadId, destino);
+  }
+
+  const leadArrastado = arrastando ? porId.get(arrastando) : null;
+
+  return (
+    <DndContext
+      sensors={sensores}
+      collisionDetection={closestCorners}
+      onDragStart={aoIniciar}
+      onDragOver={aoPassar}
+      onDragEnd={aoTerminar}
+      onDragCancel={() => {
+        setArrastando(null);
+        setRascunho(null);
+      }}
+    >
+      <div className="rolagem-fina flex min-h-0 flex-1 gap-3 overflow-x-auto px-6 pb-5">
+        {etapas.map((etapa) => (
+          <Coluna
+            key={etapa.id}
+            etapa={etapa}
+            faixas={faixas}
+            regras={regras}
+            leads={(colunas[etapa.id] ?? [])
+              .map((id) => porId.get(id))
+              .filter((l): l is LeadCompleto => Boolean(l))}
+            aoAbrir={aoAbrir}
+            aoSalvarValor={aoSalvarValor}
+            aoAgendar={aoAgendar}
+            aoAnotar={aoAnotar}
+          />
+        ))}
+      </div>
+
+      <DragOverlay dropAnimation={{ duration: 180, easing: "ease-out" }}>
+        {leadArrastado ? (
+          <CartaoFantasma lead={leadArrastado} faixas={faixas} />
+        ) : null}
+      </DragOverlay>
+    </DndContext>
+  );
+}

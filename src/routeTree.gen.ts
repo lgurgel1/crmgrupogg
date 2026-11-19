@@ -9,50 +9,480 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as IndexRouteImport } from './routes/index'
+import { Route as AppRouteImport } from './routes/_app'
+import { Route as LoginRouteImport } from './routes/login'
+import { Route as AppIndexRouteImport } from './routes/_app/index'
+import { Route as AppAgendaRouteImport } from './routes/_app/agenda'
+import { Route as AppAssistenteRouteImport } from './routes/_app/assistente'
+import { Route as AppConfiguracoesRouteImport } from './routes/_app/configuracoes'
+import { Route as AppCrmRouteImport } from './routes/_app/crm'
+import { Route as AppFinanceiroRouteImport } from './routes/_app/financeiro'
+import { Route as AppMarketingRouteImport } from './routes/_app/marketing'
+import { Route as AppMetricasRouteImport } from './routes/_app/metricas'
+import { Route as AppMetasComercialRouteImport } from './routes/_app/metas/comercial'
+import { Route as AppMetasFinanceiroRouteImport } from './routes/_app/metas/financeiro'
+import { Route as AppMetasMarketingRouteImport } from './routes/_app/metas/marketing'
+import { Route as AppMetasOperacionalRouteImport } from './routes/_app/metas/operacional'
+import { Route as AppOperacionalIndexRouteImport } from './routes/_app/operacional/index'
+import { Route as AppOperacionalClientesRouteImport } from './routes/_app/operacional/clientes'
+import { Route as AppPropostasIndexRouteImport } from './routes/_app/propostas/index'
+import { Route as AppPropostasApresentacaoRouteImport } from './routes/_app/propostas/apresentacao'
+import { Route as AppPropostasBastaoRouteImport } from './routes/_app/propostas/bastao'
+import { Route as ApiPublicWebhookReprocessarRouteImport } from './routes/api/public/webhook/reprocessar'
+import { Route as ApiPublicWebhookRespondiRouteImport } from './routes/api/public/webhook/respondi'
 
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
+const AppRoute = AppRouteImport.update({
+  id: '/_app',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AppIndexRoute = AppIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppAgendaRoute = AppAgendaRouteImport.update({
+  id: '/agenda',
+  path: '/agenda',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppAssistenteRoute = AppAssistenteRouteImport.update({
+  id: '/assistente',
+  path: '/assistente',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppConfiguracoesRoute = AppConfiguracoesRouteImport.update({
+  id: '/configuracoes',
+  path: '/configuracoes',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppCrmRoute = AppCrmRouteImport.update({
+  id: '/crm',
+  path: '/crm',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppFinanceiroRoute = AppFinanceiroRouteImport.update({
+  id: '/financeiro',
+  path: '/financeiro',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppMarketingRoute = AppMarketingRouteImport.update({
+  id: '/marketing',
+  path: '/marketing',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppMetricasRoute = AppMetricasRouteImport.update({
+  id: '/metricas',
+  path: '/metricas',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppMetasComercialRoute = AppMetasComercialRouteImport.update({
+  id: '/metas/comercial',
+  path: '/metas/comercial',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppMetasFinanceiroRoute = AppMetasFinanceiroRouteImport.update({
+  id: '/metas/financeiro',
+  path: '/metas/financeiro',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppMetasMarketingRoute = AppMetasMarketingRouteImport.update({
+  id: '/metas/marketing',
+  path: '/metas/marketing',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppMetasOperacionalRoute = AppMetasOperacionalRouteImport.update({
+  id: '/metas/operacional',
+  path: '/metas/operacional',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppOperacionalIndexRoute = AppOperacionalIndexRouteImport.update({
+  id: '/operacional/',
+  path: '/operacional/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppOperacionalClientesRoute = AppOperacionalClientesRouteImport.update({
+  id: '/operacional/clientes',
+  path: '/operacional/clientes',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppPropostasIndexRoute = AppPropostasIndexRouteImport.update({
+  id: '/propostas/',
+  path: '/propostas/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppPropostasApresentacaoRoute =
+  AppPropostasApresentacaoRouteImport.update({
+    id: '/propostas/apresentacao',
+    path: '/propostas/apresentacao',
+    getParentRoute: () => AppRoute,
+  } as any)
+const AppPropostasBastaoRoute = AppPropostasBastaoRouteImport.update({
+  id: '/propostas/bastao',
+  path: '/propostas/bastao',
+  getParentRoute: () => AppRoute,
+} as any)
+const ApiPublicWebhookReprocessarRoute =
+  ApiPublicWebhookReprocessarRouteImport.update({
+    id: '/api/public/webhook/reprocessar',
+    path: '/api/public/webhook/reprocessar',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicWebhookRespondiRoute =
+  ApiPublicWebhookRespondiRouteImport.update({
+    id: '/api/public/webhook/respondi',
+    path: '/api/public/webhook/respondi',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
-  '/': typeof IndexRoute
+  '/': typeof AppIndexRoute
+  '/login': typeof LoginRoute
+  '/agenda': typeof AppAgendaRoute
+  '/assistente': typeof AppAssistenteRoute
+  '/configuracoes': typeof AppConfiguracoesRoute
+  '/crm': typeof AppCrmRoute
+  '/financeiro': typeof AppFinanceiroRoute
+  '/marketing': typeof AppMarketingRoute
+  '/metricas': typeof AppMetricasRoute
+  '/metas/comercial': typeof AppMetasComercialRoute
+  '/metas/financeiro': typeof AppMetasFinanceiroRoute
+  '/metas/marketing': typeof AppMetasMarketingRoute
+  '/metas/operacional': typeof AppMetasOperacionalRoute
+  '/operacional/clientes': typeof AppOperacionalClientesRoute
+  '/propostas/apresentacao': typeof AppPropostasApresentacaoRoute
+  '/propostas/bastao': typeof AppPropostasBastaoRoute
+  '/operacional/': typeof AppOperacionalIndexRoute
+  '/propostas/': typeof AppPropostasIndexRoute
+  '/api/public/webhook/reprocessar': typeof ApiPublicWebhookReprocessarRoute
+  '/api/public/webhook/respondi': typeof ApiPublicWebhookRespondiRoute
 }
 export interface FileRoutesByTo {
-  '/': typeof IndexRoute
+  '/login': typeof LoginRoute
+  '/agenda': typeof AppAgendaRoute
+  '/assistente': typeof AppAssistenteRoute
+  '/configuracoes': typeof AppConfiguracoesRoute
+  '/crm': typeof AppCrmRoute
+  '/financeiro': typeof AppFinanceiroRoute
+  '/marketing': typeof AppMarketingRoute
+  '/metricas': typeof AppMetricasRoute
+  '/': typeof AppIndexRoute
+  '/metas/comercial': typeof AppMetasComercialRoute
+  '/metas/financeiro': typeof AppMetasFinanceiroRoute
+  '/metas/marketing': typeof AppMetasMarketingRoute
+  '/metas/operacional': typeof AppMetasOperacionalRoute
+  '/operacional/clientes': typeof AppOperacionalClientesRoute
+  '/propostas/apresentacao': typeof AppPropostasApresentacaoRoute
+  '/propostas/bastao': typeof AppPropostasBastaoRoute
+  '/operacional': typeof AppOperacionalIndexRoute
+  '/propostas': typeof AppPropostasIndexRoute
+  '/api/public/webhook/reprocessar': typeof ApiPublicWebhookReprocessarRoute
+  '/api/public/webhook/respondi': typeof ApiPublicWebhookRespondiRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
-  '/': typeof IndexRoute
+  '/_app': typeof AppRouteWithChildren
+  '/login': typeof LoginRoute
+  '/_app/agenda': typeof AppAgendaRoute
+  '/_app/assistente': typeof AppAssistenteRoute
+  '/_app/configuracoes': typeof AppConfiguracoesRoute
+  '/_app/crm': typeof AppCrmRoute
+  '/_app/financeiro': typeof AppFinanceiroRoute
+  '/_app/marketing': typeof AppMarketingRoute
+  '/_app/metricas': typeof AppMetricasRoute
+  '/_app/': typeof AppIndexRoute
+  '/_app/metas/comercial': typeof AppMetasComercialRoute
+  '/_app/metas/financeiro': typeof AppMetasFinanceiroRoute
+  '/_app/metas/marketing': typeof AppMetasMarketingRoute
+  '/_app/metas/operacional': typeof AppMetasOperacionalRoute
+  '/_app/operacional/clientes': typeof AppOperacionalClientesRoute
+  '/_app/propostas/apresentacao': typeof AppPropostasApresentacaoRoute
+  '/_app/propostas/bastao': typeof AppPropostasBastaoRoute
+  '/_app/operacional/': typeof AppOperacionalIndexRoute
+  '/_app/propostas/': typeof AppPropostasIndexRoute
+  '/api/public/webhook/reprocessar': typeof ApiPublicWebhookReprocessarRoute
+  '/api/public/webhook/respondi': typeof ApiPublicWebhookRespondiRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/login'
+    | '/agenda'
+    | '/assistente'
+    | '/configuracoes'
+    | '/crm'
+    | '/financeiro'
+    | '/marketing'
+    | '/metricas'
+    | '/metas/comercial'
+    | '/metas/financeiro'
+    | '/metas/marketing'
+    | '/metas/operacional'
+    | '/operacional/clientes'
+    | '/propostas/apresentacao'
+    | '/propostas/bastao'
+    | '/operacional/'
+    | '/propostas/'
+    | '/api/public/webhook/reprocessar'
+    | '/api/public/webhook/respondi'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/login'
+    | '/agenda'
+    | '/assistente'
+    | '/configuracoes'
+    | '/crm'
+    | '/financeiro'
+    | '/marketing'
+    | '/metricas'
+    | '/'
+    | '/metas/comercial'
+    | '/metas/financeiro'
+    | '/metas/marketing'
+    | '/metas/operacional'
+    | '/operacional/clientes'
+    | '/propostas/apresentacao'
+    | '/propostas/bastao'
+    | '/operacional'
+    | '/propostas'
+    | '/api/public/webhook/reprocessar'
+    | '/api/public/webhook/respondi'
+  id:
+    | '__root__'
+    | '/_app'
+    | '/login'
+    | '/_app/agenda'
+    | '/_app/assistente'
+    | '/_app/configuracoes'
+    | '/_app/crm'
+    | '/_app/financeiro'
+    | '/_app/marketing'
+    | '/_app/metricas'
+    | '/_app/'
+    | '/_app/metas/comercial'
+    | '/_app/metas/financeiro'
+    | '/_app/metas/marketing'
+    | '/_app/metas/operacional'
+    | '/_app/operacional/clientes'
+    | '/_app/propostas/apresentacao'
+    | '/_app/propostas/bastao'
+    | '/_app/operacional/'
+    | '/_app/propostas/'
+    | '/api/public/webhook/reprocessar'
+    | '/api/public/webhook/respondi'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
-  IndexRoute: typeof IndexRoute
+  AppRoute: typeof AppRouteWithChildren
+  LoginRoute: typeof LoginRoute
+  ApiPublicWebhookReprocessarRoute: typeof ApiPublicWebhookReprocessarRoute
+  ApiPublicWebhookRespondiRoute: typeof ApiPublicWebhookRespondiRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/': {
-      id: '/'
+    '/_app': {
+      id: '/_app'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AppRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_app/': {
+      id: '/_app/'
       path: '/'
       fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
+      preLoaderRoute: typeof AppIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/agenda': {
+      id: '/_app/agenda'
+      path: '/agenda'
+      fullPath: '/agenda'
+      preLoaderRoute: typeof AppAgendaRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/assistente': {
+      id: '/_app/assistente'
+      path: '/assistente'
+      fullPath: '/assistente'
+      preLoaderRoute: typeof AppAssistenteRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/configuracoes': {
+      id: '/_app/configuracoes'
+      path: '/configuracoes'
+      fullPath: '/configuracoes'
+      preLoaderRoute: typeof AppConfiguracoesRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/crm': {
+      id: '/_app/crm'
+      path: '/crm'
+      fullPath: '/crm'
+      preLoaderRoute: typeof AppCrmRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/financeiro': {
+      id: '/_app/financeiro'
+      path: '/financeiro'
+      fullPath: '/financeiro'
+      preLoaderRoute: typeof AppFinanceiroRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/marketing': {
+      id: '/_app/marketing'
+      path: '/marketing'
+      fullPath: '/marketing'
+      preLoaderRoute: typeof AppMarketingRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/metricas': {
+      id: '/_app/metricas'
+      path: '/metricas'
+      fullPath: '/metricas'
+      preLoaderRoute: typeof AppMetricasRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/metas/comercial': {
+      id: '/_app/metas/comercial'
+      path: '/metas/comercial'
+      fullPath: '/metas/comercial'
+      preLoaderRoute: typeof AppMetasComercialRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/metas/financeiro': {
+      id: '/_app/metas/financeiro'
+      path: '/metas/financeiro'
+      fullPath: '/metas/financeiro'
+      preLoaderRoute: typeof AppMetasFinanceiroRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/metas/marketing': {
+      id: '/_app/metas/marketing'
+      path: '/metas/marketing'
+      fullPath: '/metas/marketing'
+      preLoaderRoute: typeof AppMetasMarketingRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/metas/operacional': {
+      id: '/_app/metas/operacional'
+      path: '/metas/operacional'
+      fullPath: '/metas/operacional'
+      preLoaderRoute: typeof AppMetasOperacionalRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/operacional/': {
+      id: '/_app/operacional/'
+      path: '/operacional'
+      fullPath: '/operacional/'
+      preLoaderRoute: typeof AppOperacionalIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/operacional/clientes': {
+      id: '/_app/operacional/clientes'
+      path: '/operacional/clientes'
+      fullPath: '/operacional/clientes'
+      preLoaderRoute: typeof AppOperacionalClientesRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/propostas/': {
+      id: '/_app/propostas/'
+      path: '/propostas'
+      fullPath: '/propostas/'
+      preLoaderRoute: typeof AppPropostasIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/propostas/apresentacao': {
+      id: '/_app/propostas/apresentacao'
+      path: '/propostas/apresentacao'
+      fullPath: '/propostas/apresentacao'
+      preLoaderRoute: typeof AppPropostasApresentacaoRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/propostas/bastao': {
+      id: '/_app/propostas/bastao'
+      path: '/propostas/bastao'
+      fullPath: '/propostas/bastao'
+      preLoaderRoute: typeof AppPropostasBastaoRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/api/public/webhook/reprocessar': {
+      id: '/api/public/webhook/reprocessar'
+      path: '/api/public/webhook/reprocessar'
+      fullPath: '/api/public/webhook/reprocessar'
+      preLoaderRoute: typeof ApiPublicWebhookReprocessarRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/webhook/respondi': {
+      id: '/api/public/webhook/respondi'
+      path: '/api/public/webhook/respondi'
+      fullPath: '/api/public/webhook/respondi'
+      preLoaderRoute: typeof ApiPublicWebhookRespondiRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
 }
 
+interface AppRouteChildren {
+  AppAgendaRoute: typeof AppAgendaRoute
+  AppAssistenteRoute: typeof AppAssistenteRoute
+  AppConfiguracoesRoute: typeof AppConfiguracoesRoute
+  AppCrmRoute: typeof AppCrmRoute
+  AppFinanceiroRoute: typeof AppFinanceiroRoute
+  AppMarketingRoute: typeof AppMarketingRoute
+  AppMetricasRoute: typeof AppMetricasRoute
+  AppIndexRoute: typeof AppIndexRoute
+  AppMetasComercialRoute: typeof AppMetasComercialRoute
+  AppMetasFinanceiroRoute: typeof AppMetasFinanceiroRoute
+  AppMetasMarketingRoute: typeof AppMetasMarketingRoute
+  AppMetasOperacionalRoute: typeof AppMetasOperacionalRoute
+  AppOperacionalClientesRoute: typeof AppOperacionalClientesRoute
+  AppPropostasApresentacaoRoute: typeof AppPropostasApresentacaoRoute
+  AppPropostasBastaoRoute: typeof AppPropostasBastaoRoute
+  AppOperacionalIndexRoute: typeof AppOperacionalIndexRoute
+  AppPropostasIndexRoute: typeof AppPropostasIndexRoute
+}
+
+const AppRouteChildren: AppRouteChildren = {
+  AppAgendaRoute: AppAgendaRoute,
+  AppAssistenteRoute: AppAssistenteRoute,
+  AppConfiguracoesRoute: AppConfiguracoesRoute,
+  AppCrmRoute: AppCrmRoute,
+  AppFinanceiroRoute: AppFinanceiroRoute,
+  AppMarketingRoute: AppMarketingRoute,
+  AppMetricasRoute: AppMetricasRoute,
+  AppIndexRoute: AppIndexRoute,
+  AppMetasComercialRoute: AppMetasComercialRoute,
+  AppMetasFinanceiroRoute: AppMetasFinanceiroRoute,
+  AppMetasMarketingRoute: AppMetasMarketingRoute,
+  AppMetasOperacionalRoute: AppMetasOperacionalRoute,
+  AppOperacionalClientesRoute: AppOperacionalClientesRoute,
+  AppPropostasApresentacaoRoute: AppPropostasApresentacaoRoute,
+  AppPropostasBastaoRoute: AppPropostasBastaoRoute,
+  AppOperacionalIndexRoute: AppOperacionalIndexRoute,
+  AppPropostasIndexRoute: AppPropostasIndexRoute,
+}
+
+const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
-  IndexRoute: IndexRoute,
+  AppRoute: AppRouteWithChildren,
+  LoginRoute: LoginRoute,
+  ApiPublicWebhookReprocessarRoute: ApiPublicWebhookReprocessarRoute,
+  ApiPublicWebhookRespondiRoute: ApiPublicWebhookRespondiRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

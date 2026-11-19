@@ -28,3 +28,10 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## CRM Lustro (imported from a Next.js repo)
+- The panel lives under the pathless `src/routes/_app` layout with `ssr: false`, because the Supabase session is stored in the browser and RLS needs it for every read.
+- Imported components keep Next-style navigation through `@/lib/navegar` (Link/useRouter/usePathname/useSearchParams shim over TanStack Router), so ported code stays close to the original.
+- `@/types/database` re-exports the generated Supabase types so the imported code always matches the live schema; never hand-edit table types.
+- Respondi webhooks live under `src/routes/api/public/webhook/*` and verify `RESPONDI_WEBHOOK_TOKEN` (or a panel session bearer token for reprocessing) inside the handler.
+- tsconfig keeps `exactOptionalPropertyTypes`, `noUncheckedIndexedAccess` and `noPropertyAccessFromIndexSignature` off so the imported code compiles unchanged.
