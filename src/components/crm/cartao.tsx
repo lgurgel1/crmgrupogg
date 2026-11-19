@@ -83,7 +83,7 @@ export function Cartao({
         aoAbrir();
       }}
       className={cn(
-        "group relative cursor-grab touch-none rounded-[8px] border border-line border-l-[3px] bg-bg-card p-3 pb-3.5 transition-colors duration-150 select-none hover:border-[#2a2a30] active:cursor-grabbing",
+        "group relative cursor-grab touch-none rounded-[8px] border border-line border-l-[3px] bg-bg-card p-3 pb-3.5 transition-colors duration-150 select-none hover:border-line-forte active:cursor-grabbing",
       )}
     >
       {/* acoes rapidas */}
@@ -198,7 +198,7 @@ function AcaoRapida({
         e.stopPropagation();
         aoClicar();
       }}
-      className="inline-flex size-6 items-center justify-center rounded-[5px] border border-line bg-bg-soft text-muted transition-colors duration-150 hover:border-[#2a2a30] hover:text-text disabled:opacity-30 [&_svg]:size-3.5"
+      className="inline-flex size-6 items-center justify-center rounded-[5px] border border-line bg-bg-soft text-muted transition-colors duration-150 hover:border-line-forte hover:text-text disabled:opacity-30 [&_svg]:size-3.5"
     >
       {children}
     </button>
@@ -249,7 +249,7 @@ function ValorNegociacao({
               setEditando(false);
             }
           }}
-          className="num h-7 w-full rounded-[5px] border border-[rgba(227,30,36,0.5)] bg-bg-soft px-2 text-[12px] font-semibold outline-none"
+          className="num h-7 w-full rounded-[5px] border border-[color-mix(in_oklab,var(--red)_calc(0.5*100%),transparent)] bg-bg-soft px-2 text-[12px] font-semibold outline-none"
         />
       </div>
     );
@@ -263,7 +263,7 @@ function ValorNegociacao({
         e.stopPropagation();
         setEditando(true);
       }}
-      className="mt-2 flex h-7 w-full items-center justify-between rounded-[5px] border border-dashed border-line px-2 text-left transition-colors duration-150 hover:border-[#2a2a30]"
+      className="mt-2 flex h-7 w-full items-center justify-between rounded-[5px] border border-dashed border-line px-2 text-left transition-colors duration-150 hover:border-line-forte"
     >
       <span className="text-[11px] text-dim">Valor da negociação</span>
       <span className="num text-[12px] font-semibold">

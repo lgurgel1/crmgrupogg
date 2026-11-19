@@ -6,13 +6,17 @@ import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { NAVEGACAO, itemAtivo } from "@/lib/navegacao";
 import { Marca } from "@/components/layout/marca";
 import { cn } from "@/lib/utils";
+import { SeletorEmpresa } from "@/components/layout/seletor-empresa";
+import type { Empresa } from "@/lib/empresa";
 
 export function BarraLateral({
   recolhida,
   aoAlternar,
+  empresas,
 }: {
   recolhida: boolean;
   aoAlternar: () => void;
+  empresas: Empresa[];
 }) {
   const pathname = usePathname();
   const ativo = itemAtivo(pathname);
@@ -30,18 +34,27 @@ export function BarraLateral({
           recolhida ? "justify-center px-0" : "px-5",
         )}
       >
-        <Link href="/" aria-label="Lustro, visão geral" className="block leading-none">
+        <Link href="/" aria-label="Grupo GG, visão geral" className="block leading-none">
           {recolhida ? (
-            <span className="font-display text-[20px] font-bold">
-              L<span className="text-red">.</span>
+            <span className="font-display text-[18px] font-extrabold">
+              GG<span className="text-red">.</span>
             </span>
           ) : (
             <>
-              <span className="hidden md:block"><Marca tamanho={21} /><span className="label-secao mt-1 block">Painel</span></span>
-              <span className="font-display text-[20px] font-bold md:hidden">L<span className="text-red">.</span></span>
+              <span className="hidden md:block"><Marca tamanho={17} /><span className="label-secao mt-1 block">Gestão empresarial</span></span>
+              <span className="font-display text-[18px] font-extrabold md:hidden">GG<span className="text-red">.</span></span>
             </>
           )}
         </Link>
+      </div>
+
+      <div className={cn("shrink-0 border-b border-line py-3", recolhida ? "px-2.5" : "px-4 max-md:px-2.5")}>
+        <div className="max-md:hidden">
+          <SeletorEmpresa empresas={empresas} compacto={recolhida} />
+        </div>
+        <div className="md:hidden">
+          <SeletorEmpresa empresas={empresas} compacto />
+        </div>
       </div>
 
       <nav className="rolagem-fina flex-1 overflow-y-auto py-3">
@@ -65,9 +78,9 @@ export function BarraLateral({
                   title={item.rotulo}
                   aria-label={item.rotulo}
                   className={cn(
-                    "relative flex h-9 items-center gap-2.5 text-[13px] transition-colors duration-150 max-md:justify-center max-md:px-0",
-                    recolhida ? "justify-center px-0" : "px-5",
-                    estaAtivo ? "font-semibold text-text" : "text-muted hover:text-text",
+                    "relative mx-2 flex h-9 items-center gap-2.5 rounded-[7px] text-[13px] transition-colors duration-150 max-md:justify-center max-md:px-0",
+                    recolhida ? "justify-center px-0" : "px-3",
+                    estaAtivo ? "bg-bg-card font-semibold text-text" : "text-muted hover:bg-bg-card/60 hover:text-text",
                   )}
                 >
                   {estaAtivo ? (

@@ -9,10 +9,10 @@ import { Metricas } from "@/components/operacao/metricas";
 export const Route = createFileRoute("/_app/")({
   head: () => ({
     meta: [
-      { title: "Lustro, painel" },
-      { name: "description", content: "Painel único da operação Lustro: comercial, propostas, operacional, marketing e financeiro." },
-      { property: "og:title", content: "Lustro, painel" },
-      { property: "og:description", content: "Painel único da operação Lustro." },
+      { title: "Grupo GG, visão geral" },
+      { name: "description", content: "Central de gestão da Lustro e da VoaTech." },
+      { property: "og:title", content: "Grupo GG, visão geral" },
+      { property: "og:description", content: "Central de gestão da Lustro e da VoaTech." },
     ],
   }),
   component: VisaoGeral,
@@ -27,7 +27,7 @@ function VisaoGeral() {
         <Marca tamanho={30} />
         <p className="label-secao mt-2">Painel</p>
         <p className="mt-4 max-w-xl text-[13px] leading-relaxed text-muted">
-          O painel único da operação Lustro. Comercial, propostas, operacional,
+          A central de gestão da Lustro e da VoaTech. Comercial, propostas, operação,
           marketing e financeiro no mesmo lugar.
         </p>
       </header>
@@ -48,11 +48,11 @@ function VisaoGeral() {
                 <Link
                   key={item.href}
                   href={item.href}
-                  className="group relative rounded-[8px] border border-line bg-bg-soft p-4 transition-colors duration-150 hover:border-[#2a2a30] hover:bg-bg-card"
+                  className="group relative rounded-[8px] border border-line bg-bg-soft p-4 transition-colors duration-150 hover:border-line-forte hover:bg-bg-card"
                 >
                   <ArrowUpRight className="absolute top-3.5 right-3.5 size-4 text-dim transition-colors duration-150 group-hover:text-red" />
 
-                  <span className="inline-flex size-9 items-center justify-center rounded-[7px] bg-[rgba(227,30,36,0.1)]">
+                  <span className="inline-flex size-9 items-center justify-center rounded-[7px] bg-[color-mix(in_oklab,var(--red)_calc(0.1*100%),transparent)]">
                     <Icone className="size-[18px] text-red" />
                   </span>
 

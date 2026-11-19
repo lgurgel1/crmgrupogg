@@ -5,13 +5,16 @@ import { BarraLateral } from "@/components/layout/barra-lateral";
 import { BarraSuperior } from "@/components/layout/barra-superior";
 import { COOKIE_BARRA } from "@/lib/preferencias";
 import { cn } from "@/lib/utils";
+import type { Empresa } from "@/lib/empresa";
 
 export function Casca({
   email,
   recolhidaInicial,
+  empresas,
   children,
 }: {
   email: string;
+  empresas: Empresa[];
   recolhidaInicial: boolean;
   children: React.ReactNode;
 }) {
@@ -29,7 +32,7 @@ export function Casca({
 
   return (
     <div className="h-dvh overflow-hidden">
-      <BarraLateral recolhida={recolhida} aoAlternar={alternar} />
+      <BarraLateral recolhida={recolhida} aoAlternar={alternar} empresas={empresas} />
       <div
         className={cn(
           "flex h-dvh flex-col transition-[padding] duration-200",

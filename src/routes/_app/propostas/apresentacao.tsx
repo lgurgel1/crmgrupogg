@@ -5,10 +5,10 @@ import { Materiais } from "@/components/operacao/materiais";
 export const Route = createFileRoute("/_app/propostas/apresentacao")({
   head: () => ({
     meta: [
-      { title: "Apresentação, Lustro" },
-      { name: "description", content: "Apresentação no painel da Lustro." },
-      { property: "og:title", content: "Apresentação, Lustro" },
-      { property: "og:description", content: "Apresentação no painel da Lustro." },
+      { title: "Apresentação, Grupo GG" },
+      { name: "description", content: "Apresentação no Grupo GG." },
+      { property: "og:title", content: "Apresentação, Grupo GG" },
+      { property: "og:description", content: "Apresentação no Grupo GG." },
     ],
   }),
   component: () => (

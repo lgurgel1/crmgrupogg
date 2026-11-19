@@ -5,10 +5,10 @@ import { EmBreve } from "@/components/ui/em-breve";
 export const Route = createFileRoute("/_app/metas/marketing")({
   head: () => ({
     meta: [
-      { title: "Metas de marketing, Lustro" },
-      { name: "description", content: "Metas de marketing no painel da Lustro." },
-      { property: "og:title", content: "Metas de marketing, Lustro" },
-      { property: "og:description", content: "Metas de marketing no painel da Lustro." },
+      { title: "Metas de marketing, Grupo GG" },
+      { name: "description", content: "Metas de marketing no Grupo GG." },
+      { property: "og:title", content: "Metas de marketing, Grupo GG" },
+      { property: "og:description", content: "Metas de marketing no Grupo GG." },
     ],
   }),
   component: () => (

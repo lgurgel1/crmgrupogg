@@ -1,0 +1,7 @@
+# Roadmap Grupo GG
+- [x] Fase 1: base multiempresa (empresas, papéis, acesso por empresa no banco, seletor global) e visual Grupo GG
+- [ ] Fase 2: financeiro (contratos MRR/TCV, recebíveis, recebimentos, despesas fixas/variáveis com rateio, fluxo de caixa)
+- [ ] Fase 3: comercial (pipeline por empresa, conversão em cliente+contrato, motivos de perda, origens)
+- [ ] Fase 4: gestão (cliente 360°, renovações, metas com ritmo, projetos/tarefas/entregáveis)
+- [ ] Fase 5: relatórios, notificações, automações
+- [ ] Token do webhook do Respondi (aguarda o usuário)

@@ -5,10 +5,10 @@ import { Propostas } from "@/components/operacao/propostas";
 export const Route = createFileRoute("/_app/propostas/")({
   head: () => ({
     meta: [
-      { title: "Propostas, Lustro" },
-      { name: "description", content: "Propostas no painel da Lustro." },
-      { property: "og:title", content: "Propostas, Lustro" },
-      { property: "og:description", content: "Propostas no painel da Lustro." },
+      { title: "Propostas, Grupo GG" },
+      { name: "description", content: "Propostas no Grupo GG." },
+      { property: "og:title", content: "Propostas, Grupo GG" },
+      { property: "og:description", content: "Propostas no Grupo GG." },
     ],
   }),
   component: () => (

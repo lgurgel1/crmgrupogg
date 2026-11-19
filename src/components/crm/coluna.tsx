@@ -55,7 +55,7 @@ export function Coluna({
         ref={setNodeRef}
         className={cn(
           "rolagem-fina min-h-0 flex-1 space-y-2 overflow-y-auto rounded-[8px] border border-transparent p-1 transition-colors duration-150",
-          isOver && "border-dashed border-[rgba(227,30,36,0.45)] bg-[rgba(227,30,36,0.04)]",
+          isOver && "border-dashed border-[color-mix(in_oklab,var(--red)_calc(0.45*100%),transparent)] bg-[color-mix(in_oklab,var(--red)_calc(0.04*100%),transparent)]",
         )}
       >
         <SortableContext

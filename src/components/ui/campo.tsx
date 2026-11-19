@@ -4,7 +4,7 @@ import * as React from "react";
 import { cn } from "@/lib/utils";
 
 const base =
-  "w-full rounded-[6px] border border-line bg-bg-soft px-3 text-[13px] text-text transition-colors duration-150 placeholder:text-dim hover:border-[#2a2a30] focus:border-[rgba(227,30,36,0.6)] focus:outline-none disabled:opacity-40";
+  "w-full rounded-[6px] border border-line bg-bg-soft px-3 text-[13px] text-text transition-colors duration-150 placeholder:text-dim hover:border-line-forte focus:border-[color-mix(in_oklab,var(--red)_calc(0.6*100%),transparent)] focus:outline-none disabled:opacity-40";
 
 export const Entrada = React.forwardRef<
   HTMLInputElement,

@@ -28,6 +28,7 @@ export type Database = {
           lead_id: string | null
           nome: string
           nps: number | null
+          organizacao_id: string | null
           plano: string | null
           responsavel: string | null
           status: string
@@ -47,6 +48,7 @@ export type Database = {
           lead_id?: string | null
           nome: string
           nps?: number | null
+          organizacao_id?: string | null
           plano?: string | null
           responsavel?: string | null
           status?: string
@@ -66,6 +68,7 @@ export type Database = {
           lead_id?: string | null
           nome?: string
           nps?: number | null
+          organizacao_id?: string | null
           plano?: string | null
           responsavel?: string | null
           status?: string
@@ -80,6 +83,13 @@ export type Database = {
             referencedRelation: "leads_lustro"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "clientes_lustro_organizacao_id_fkey"
+            columns: ["organizacao_id"]
+            isOneToOne: false
+            referencedRelation: "gg_organizacoes"
+            referencedColumns: ["id"]
+          },
         ]
       }
       closers_lustro: {
@@ -90,6 +100,7 @@ export type Database = {
           email: string | null
           id: string
           nome: string
+          organizacao_id: string | null
         }
         Insert: {
           ativo?: boolean
@@ -98,6 +109,7 @@ export type Database = {
           email?: string | null
           id?: string
           nome: string
+          organizacao_id?: string | null
         }
         Update: {
           ativo?: boolean
@@ -106,8 +118,17 @@ export type Database = {
           email?: string | null
           id?: string
           nome?: string
+          organizacao_id?: string | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "closers_lustro_organizacao_id_fkey"
+            columns: ["organizacao_id"]
+            isOneToOne: false
+            referencedRelation: "gg_organizacoes"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       etapas_lustro: {
         Row: {
@@ -155,18 +176,29 @@ export type Database = {
           cor: string
           id: string
           nome: string
+          organizacao_id: string | null
         }
         Insert: {
           cor?: string
           id?: string
           nome: string
+          organizacao_id?: string | null
         }
         Update: {
           cor?: string
           id?: string
           nome?: string
+          organizacao_id?: string | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "etiquetas_lustro_organizacao_id_fkey"
+            columns: ["organizacao_id"]
+            isOneToOne: false
+            referencedRelation: "gg_organizacoes"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       financeiro_lustro: {
         Row: {
@@ -179,6 +211,7 @@ export type Database = {
           descricao: string
           id: string
           lead_id: string | null
+          organizacao_id: string | null
           pago_em: string | null
           recorrente: boolean
           tipo: string
@@ -194,6 +227,7 @@ export type Database = {
           descricao: string
           id?: string
           lead_id?: string | null
+          organizacao_id?: string | null
           pago_em?: string | null
           recorrente?: boolean
           tipo: string
@@ -209,6 +243,7 @@ export type Database = {
           descricao?: string
           id?: string
           lead_id?: string | null
+          organizacao_id?: string | null
           pago_em?: string | null
           recorrente?: boolean
           tipo?: string
@@ -229,6 +264,13 @@ export type Database = {
             referencedRelation: "leads_lustro"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "financeiro_lustro_organizacao_id_fkey"
+            columns: ["organizacao_id"]
+            isOneToOne: false
+            referencedRelation: "gg_organizacoes"
+            referencedColumns: ["id"]
+          },
         ]
       }
       funis_lustro: {
@@ -237,6 +279,7 @@ export type Database = {
           criado_em: string
           id: string
           nome: string
+          organizacao_id: string | null
           padrao: boolean
         }
         Insert: {
@@ -244,6 +287,7 @@ export type Database = {
           criado_em?: string
           id?: string
           nome: string
+          organizacao_id?: string | null
           padrao?: boolean
         }
         Update: {
@@ -251,7 +295,96 @@ export type Database = {
           criado_em?: string
           id?: string
           nome?: string
+          organizacao_id?: string | null
           padrao?: boolean
+        }
+        Relationships: [
+          {
+            foreignKeyName: "funis_lustro_organizacao_id_fkey"
+            columns: ["organizacao_id"]
+            isOneToOne: false
+            referencedRelation: "gg_organizacoes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      gg_membros: {
+        Row: {
+          criado_em: string
+          id: string
+          organizacao_id: string
+          papel: Database["public"]["Enums"]["gg_papel"]
+          user_id: string
+        }
+        Insert: {
+          criado_em?: string
+          id?: string
+          organizacao_id: string
+          papel: Database["public"]["Enums"]["gg_papel"]
+          user_id: string
+        }
+        Update: {
+          criado_em?: string
+          id?: string
+          organizacao_id?: string
+          papel?: Database["public"]["Enums"]["gg_papel"]
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "gg_membros_organizacao_id_fkey"
+            columns: ["organizacao_id"]
+            isOneToOne: false
+            referencedRelation: "gg_organizacoes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      gg_organizacoes: {
+        Row: {
+          ativo: boolean
+          consolidadora: boolean
+          cor: string
+          criado_em: string
+          id: string
+          nome: string
+          slug: string
+        }
+        Insert: {
+          ativo?: boolean
+          consolidadora?: boolean
+          cor: string
+          criado_em?: string
+          id?: string
+          nome: string
+          slug: string
+        }
+        Update: {
+          ativo?: boolean
+          consolidadora?: boolean
+          cor?: string
+          criado_em?: string
+          id?: string
+          nome?: string
+          slug?: string
+        }
+        Relationships: []
+      }
+      gg_user_roles: {
+        Row: {
+          id: string
+          role: string
+          user_id: string
+        }
+        Insert: {
+          id?: string
+          role: string
+          user_id: string
+        }
+        Update: {
+          id?: string
+          role?: string
+          user_id?: string
         }
         Relationships: []
       }
@@ -302,6 +435,7 @@ export type Database = {
           criado_em: string
           data: string
           id: string
+          organizacao_id: string | null
           plataforma: string
           valor: number
         }
@@ -310,6 +444,7 @@ export type Database = {
           criado_em?: string
           data: string
           id?: string
+          organizacao_id?: string | null
           plataforma?: string
           valor: number
         }
@@ -318,10 +453,19 @@ export type Database = {
           criado_em?: string
           data?: string
           id?: string
+          organizacao_id?: string | null
           plataforma?: string
           valor?: number
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "investimento_midia_lustro_organizacao_id_fkey"
+            columns: ["organizacao_id"]
+            isOneToOne: false
+            referencedRelation: "gg_organizacoes"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       lead_etiquetas_lustro: {
         Row: {
@@ -377,6 +521,7 @@ export type Database = {
           motivo_perda: string | null
           nome: string
           observacoes: string | null
+          organizacao_id: string | null
           origem: string | null
           origem_texto: string | null
           payload_bruto: Json | null
@@ -419,6 +564,7 @@ export type Database = {
           motivo_perda?: string | null
           nome: string
           observacoes?: string | null
+          organizacao_id?: string | null
           origem?: string | null
           origem_texto?: string | null
           payload_bruto?: Json | null
@@ -461,6 +607,7 @@ export type Database = {
           motivo_perda?: string | null
           nome?: string
           observacoes?: string | null
+          organizacao_id?: string | null
           origem?: string | null
           origem_texto?: string | null
           payload_bruto?: Json | null
@@ -500,6 +647,13 @@ export type Database = {
             columns: ["funil_id"]
             isOneToOne: false
             referencedRelation: "funis_lustro"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "leads_lustro_organizacao_id_fkey"
+            columns: ["organizacao_id"]
+            isOneToOne: false
+            referencedRelation: "gg_organizacoes"
             referencedColumns: ["id"]
           },
         ]
@@ -553,6 +707,7 @@ export type Database = {
           descricao: string | null
           id: string
           link: string | null
+          organizacao_id: string | null
           titulo: string
         }
         Insert: {
@@ -561,6 +716,7 @@ export type Database = {
           descricao?: string | null
           id?: string
           link?: string | null
+          organizacao_id?: string | null
           titulo: string
         }
         Update: {
@@ -569,9 +725,18 @@ export type Database = {
           descricao?: string | null
           id?: string
           link?: string | null
+          organizacao_id?: string | null
           titulo?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "materiais_lustro_organizacao_id_fkey"
+            columns: ["organizacao_id"]
+            isOneToOne: false
+            referencedRelation: "gg_organizacoes"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       metas_lustro: {
         Row: {
@@ -581,6 +746,7 @@ export type Database = {
           criado_em: string
           id: string
           indicador: string
+          organizacao_id: string | null
           periodo: string
         }
         Insert: {
@@ -590,6 +756,7 @@ export type Database = {
           criado_em?: string
           id?: string
           indicador: string
+          organizacao_id?: string | null
           periodo: string
         }
         Update: {
@@ -599,6 +766,7 @@ export type Database = {
           criado_em?: string
           id?: string
           indicador?: string
+          organizacao_id?: string | null
           periodo?: string
         }
         Relationships: [
@@ -607,6 +775,13 @@ export type Database = {
             columns: ["closer_id"]
             isOneToOne: false
             referencedRelation: "closers_lustro"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "metas_lustro_organizacao_id_fkey"
+            columns: ["organizacao_id"]
+            isOneToOne: false
+            referencedRelation: "gg_organizacoes"
             referencedColumns: ["id"]
           },
         ]
@@ -620,6 +795,7 @@ export type Database = {
           lead_id: string
           link: string | null
           observacoes: string | null
+          organizacao_id: string | null
           plano: string | null
           status: string
           titulo: string
@@ -634,6 +810,7 @@ export type Database = {
           lead_id: string
           link?: string | null
           observacoes?: string | null
+          organizacao_id?: string | null
           plano?: string | null
           status?: string
           titulo: string
@@ -648,6 +825,7 @@ export type Database = {
           lead_id?: string
           link?: string | null
           observacoes?: string | null
+          organizacao_id?: string | null
           plano?: string | null
           status?: string
           titulo?: string
@@ -660,6 +838,13 @@ export type Database = {
             columns: ["lead_id"]
             isOneToOne: false
             referencedRelation: "leads_lustro"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "propostas_lustro_organizacao_id_fkey"
+            columns: ["organizacao_id"]
+            isOneToOne: false
+            referencedRelation: "gg_organizacoes"
             referencedColumns: ["id"]
           },
         ]
@@ -675,6 +860,7 @@ export type Database = {
           lead_id: string | null
           link_reuniao: string | null
           notas: string | null
+          organizacao_id: string | null
           status: string
           titulo: string
         }
@@ -688,6 +874,7 @@ export type Database = {
           lead_id?: string | null
           link_reuniao?: string | null
           notas?: string | null
+          organizacao_id?: string | null
           status?: string
           titulo: string
         }
@@ -701,6 +888,7 @@ export type Database = {
           lead_id?: string | null
           link_reuniao?: string | null
           notas?: string | null
+          organizacao_id?: string | null
           status?: string
           titulo?: string
         }
@@ -717,6 +905,13 @@ export type Database = {
             columns: ["lead_id"]
             isOneToOne: false
             referencedRelation: "leads_lustro"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "reunioes_lustro_organizacao_id_fkey"
+            columns: ["organizacao_id"]
+            isOneToOne: false
+            referencedRelation: "gg_organizacoes"
             referencedColumns: ["id"]
           },
         ]
@@ -777,6 +972,7 @@ export type Database = {
           criado_em: string
           descricao: string | null
           id: string
+          organizacao_id: string | null
           prazo: string | null
           prioridade: string | null
           responsavel: string | null
@@ -790,6 +986,7 @@ export type Database = {
           criado_em?: string
           descricao?: string | null
           id?: string
+          organizacao_id?: string | null
           prazo?: string | null
           prioridade?: string | null
           responsavel?: string | null
@@ -803,6 +1000,7 @@ export type Database = {
           criado_em?: string
           descricao?: string | null
           id?: string
+          organizacao_id?: string | null
           prazo?: string | null
           prioridade?: string | null
           responsavel?: string | null
@@ -815,6 +1013,13 @@ export type Database = {
             columns: ["cliente_id"]
             isOneToOne: false
             referencedRelation: "clientes_lustro"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tarefas_lustro_organizacao_id_fkey"
+            columns: ["organizacao_id"]
+            isOneToOne: false
+            referencedRelation: "gg_organizacoes"
             referencedColumns: ["id"]
           },
         ]
@@ -893,6 +1098,10 @@ export type Database = {
         }[]
       }
       criar_funil_lustro: { Args: { p_nome: string }; Returns: string }
+      gg_eh_admin: { Args: { _user?: string }; Returns: boolean }
+      gg_eh_membro: { Args: never; Returns: boolean }
+      gg_no_escopo: { Args: { _org: string }; Returns: boolean }
+      gg_tem_acesso: { Args: { _org: string }; Returns: boolean }
       passagem_de_bastao_lustro: {
         Args: {
           p_briefing: string
@@ -917,7 +1126,7 @@ export type Database = {
       }
     }
     Enums: {
-      [_ in never]: never
+      gg_papel: "gestor" | "comercial" | "operacional"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -1044,6 +1253,8 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      gg_papel: ["gestor", "comercial", "operacional"],
+    },
   },
 } as const

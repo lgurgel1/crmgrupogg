@@ -8,10 +8,10 @@ import { SecaoOperacao } from "@/components/configuracoes/secao-operacao";
 export const Route = createFileRoute("/_app/configuracoes")({
   head: () => ({
     meta: [
-      { title: "Configurações, Lustro" },
-      { name: "description", content: "Pontuação, webhook e operação do painel Lustro." },
-      { property: "og:title", content: "Configurações, Lustro" },
-      { property: "og:description", content: "Pontuação, webhook e operação do painel Lustro." },
+      { title: "Configurações, Grupo GG" },
+      { name: "description", content: "Pontuação, webhook e operação do Grupo GG." },
+      { property: "og:title", content: "Configurações, Grupo GG" },
+      { property: "og:description", content: "Pontuação, webhook e operação do Grupo GG." },
     ],
   }),
   loader: async () => {

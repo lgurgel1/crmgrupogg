@@ -36,140 +36,39 @@ export type GrupoNav = {
 export const NAVEGACAO: GrupoNav[] = [
   {
     itens: [
-      {
-        href: "/",
-        rotulo: "Visão geral",
-        descricao: "Resumo do mês e atalhos para todas as áreas",
-        icone: LayoutGrid,
-      },
+      { href: "/", rotulo: "Visão geral", descricao: "Resumo do mês e atalhos para todas as áreas", icone: LayoutGrid },
     ],
   },
   {
     secao: "Comercial",
     itens: [
-      {
-        href: "/crm",
-        rotulo: "Funil de leads (CRM)",
-        descricao: "gerencie leads, tarefas e o funil comercial",
-        icone: KanbanSquare,
-      },
-      {
-        href: "/agenda",
-        rotulo: "Agenda",
-        descricao: "reuniões e calendário semanal por closer",
-        icone: CalendarDays,
-      },
-      {
-        href: "/metricas",
-        rotulo: "Métricas",
-        descricao: "acompanhe performance e custo de aquisição",
-        icone: BarChart3,
-      },
-      {
-        href: "/assistente",
-        rotulo: "Assistente IA",
-        descricao: "inteligência sobre todos os dados do sistema",
-        icone: Sparkles,
-        emBreve: true,
-      },
-      {
-        href: "/metas/comercial",
-        rotulo: "Metas comerciais",
-        descricao: "reuniões, vendas e faturamento do time",
-        icone: Target,
-      },
+      { href: "/crm", rotulo: "Pipeline", descricao: "leads e funil comercial em kanban", icone: KanbanSquare },
+      { href: "/agenda", rotulo: "Atividades", descricao: "reuniões e calendário semanal por closer", icone: CalendarDays },
+      { href: "/metricas", rotulo: "Indicadores", descricao: "performance e custo de aquisição", icone: BarChart3 },
+      { href: "/propostas", rotulo: "Propostas", descricao: "crie, envie e acompanhe propostas", icone: FileText },
+      { href: "/propostas/apresentacao", rotulo: "Materiais de venda", descricao: "pitch e materiais comerciais", icone: Presentation },
+      { href: "/propostas/bastao", rotulo: "Passagem de bastão", descricao: "registre o cliente fechado e envie ao operacional", icone: Handshake },
     ],
   },
   {
-    secao: "Propostas",
+    secao: "Gestão",
     itens: [
-      {
-        href: "/propostas/apresentacao",
-        rotulo: "Apresentação comercial",
-        descricao: "pitch e materiais de venda",
-        icone: Presentation,
-      },
-      {
-        href: "/propostas",
-        rotulo: "Gerenciador de propostas",
-        descricao: "crie, envie e acompanhe propostas",
-        icone: FileText,
-      },
-      {
-        href: "/propostas/bastao",
-        rotulo: "Passagem de bastão",
-        descricao: "registre o cliente fechado e envie ao operacional",
-        icone: Handshake,
-      },
+      { href: "/operacional/clientes", rotulo: "Clientes", descricao: "clientes ativos e recém-convertidos", icone: UserPlus },
+      { href: "/financeiro", rotulo: "Financeiro", descricao: "receitas, despesas e resultado", icone: Wallet },
+      { href: "/metas/comercial", rotulo: "Metas comerciais", descricao: "reuniões, vendas e faturamento do time", icone: Target },
+      { href: "/metas/financeiro", rotulo: "Metas financeiras", descricao: "faturamento, margem e caixa", icone: Coins },
     ],
   },
   {
-    secao: "Operacional",
+    secao: "Operação",
     itens: [
-      {
-        href: "/operacional",
-        rotulo: "Operacional",
-        descricao: "execução e acompanhamento das entregas",
-        icone: ClipboardList,
-      },
-      {
-        href: "/operacional/clientes",
-        rotulo: "Novos clientes",
-        descricao: "lista dos clientes recebidos via passagem de bastão",
-        icone: UserPlus,
-      },
-      {
-        href: "/metas/operacional",
-        rotulo: "Metas operacionais",
-        descricao: "metas de entrega, NPS e retenção",
-        icone: Target,
-      },
-    ],
-  },
-  {
-    secao: "Marketing",
-    itens: [
-      {
-        href: "/marketing",
-        rotulo: "Marketing",
-        descricao: "campanhas, criativos e performance de mídia",
-        icone: Megaphone,
-        emBreve: true,
-      },
-      {
-        href: "/metas/marketing",
-        rotulo: "Metas de marketing",
-        descricao: "metas de leads, CPL e investimento",
-        icone: Target,
-        emBreve: true,
-      },
-    ],
-  },
-  {
-    secao: "Financeiro",
-    itens: [
-      {
-        href: "/financeiro",
-        rotulo: "Financeiro",
-        descricao: "receitas, despesas e fluxo de caixa",
-        icone: Wallet,
-      },
-      {
-        href: "/metas/financeiro",
-        rotulo: "Metas financeiras",
-        descricao: "faturamento, margem e metas de caixa",
-        icone: Coins,
-      },
+      { href: "/operacional", rotulo: "Projetos e tarefas", descricao: "execução e acompanhamento das entregas", icone: ClipboardList },
+      { href: "/metas/operacional", rotulo: "Metas operacionais", descricao: "metas de entrega, NPS e retenção", icone: Target },
     ],
   },
   {
     itens: [
-      {
-        href: "/configuracoes",
-        rotulo: "Configurações",
-        descricao: "closers, etiquetas, funis e regras de pontuação",
-        icone: Settings,
-      },
+      { href: "/configuracoes", rotulo: "Configurações", descricao: "closers, etiquetas, funis e regras de pontuação", icone: Settings },
     ],
   },
 ];
@@ -180,7 +79,8 @@ export const TODOS_ITENS: ItemNav[] = NAVEGACAO.flatMap((g) => g.itens);
 export const ICONE_SECAO: Record<string, LucideIcon> = {
   Comercial: KanbanSquare,
   Propostas: FileText,
-  Operacional: Building2,
+  Gestão: Building2,
+  Operação: ClipboardList,
   Marketing: Megaphone,
   Financeiro: Wallet,
 };

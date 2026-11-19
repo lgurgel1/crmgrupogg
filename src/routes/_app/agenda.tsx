@@ -5,10 +5,10 @@ import { Agenda } from "@/components/operacao/agenda";
 export const Route = createFileRoute("/_app/agenda")({
   head: () => ({
     meta: [
-      { title: "Agenda, Lustro" },
-      { name: "description", content: "Agenda no painel da Lustro." },
-      { property: "og:title", content: "Agenda, Lustro" },
-      { property: "og:description", content: "Agenda no painel da Lustro." },
+      { title: "Agenda, Grupo GG" },
+      { name: "description", content: "Agenda no Grupo GG." },
+      { property: "og:title", content: "Agenda, Grupo GG" },
+      { property: "og:description", content: "Agenda no Grupo GG." },
     ],
   }),
   component: () => (

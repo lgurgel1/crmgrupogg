@@ -12,10 +12,10 @@ const variantes = cva(
       variante: {
         primario: "bg-red text-white hover:bg-[#c9181d]",
         secundario:
-          "border border-line bg-bg-soft text-text hover:border-[#2a2a30] hover:bg-bg-card",
+          "border border-line bg-bg-soft text-text hover:border-line-forte hover:bg-bg-card",
         fantasma: "text-muted hover:bg-bg-soft hover:text-text",
         perigo:
-          "border border-[rgba(227,30,36,0.35)] bg-[rgba(227,30,36,0.08)] text-red hover:bg-[rgba(227,30,36,0.16)]",
+          "border border-[color-mix(in_oklab,var(--red)_calc(0.35*100%),transparent)] bg-[color-mix(in_oklab,var(--red)_calc(0.08*100%),transparent)] text-red hover:bg-[color-mix(in_oklab,var(--red)_calc(0.16*100%),transparent)]",
         sucesso:
           "border border-[rgba(34,197,94,0.35)] bg-[rgba(34,197,94,0.08)] text-ok hover:bg-[rgba(34,197,94,0.16)]",
       },

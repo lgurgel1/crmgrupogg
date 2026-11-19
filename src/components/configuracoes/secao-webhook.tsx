@@ -188,7 +188,7 @@ function CartaoEvento({
             onClick={reprocessar}
             disabled={reprocessando}
             title="Transformar este evento em lead"
-            className="inline-flex h-6 items-center gap-1.5 rounded-[5px] border border-line bg-bg-soft px-2 text-[11px] text-muted transition-colors duration-150 hover:border-[#2a2a30] hover:text-text disabled:opacity-40"
+            className="inline-flex h-6 items-center gap-1.5 rounded-[5px] border border-line bg-bg-soft px-2 text-[11px] text-muted transition-colors duration-150 hover:border-line-forte hover:text-text disabled:opacity-40"
           >
             <RefreshCw className={cn("size-3", reprocessando && "animate-spin")} />
             {reprocessando
@@ -207,7 +207,7 @@ function CartaoEvento({
       </div>
 
       {evento.erro ? (
-        <p className="border-b border-line-soft bg-[rgba(227,30,36,0.06)] px-4 py-2 font-mono text-[11px] leading-relaxed break-words text-red">
+        <p className="border-b border-line-soft bg-[color-mix(in_oklab,var(--red)_calc(0.06*100%),transparent)] px-4 py-2 font-mono text-[11px] leading-relaxed break-words text-red">
           {evento.erro}
         </p>
       ) : null}
@@ -248,7 +248,7 @@ function BotaoCopiar({
       onClick={copiar}
       title={rotulo}
       aria-label={rotulo}
-      className="inline-flex h-6 items-center gap-1.5 rounded-[5px] border border-line bg-bg-soft px-2 text-[11px] text-muted transition-colors duration-150 hover:border-[#2a2a30] hover:text-text"
+      className="inline-flex h-6 items-center gap-1.5 rounded-[5px] border border-line bg-bg-soft px-2 text-[11px] text-muted transition-colors duration-150 hover:border-line-forte hover:text-text"
     >
       {copiado ? (
         <Check className="size-3 text-ok" />

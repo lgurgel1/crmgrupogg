@@ -44,9 +44,9 @@ export function BarraSuperior({ email }: { email: string }) {
           <Popover.Trigger asChild>
             <button
               type="button"
-              className="inline-flex h-8 items-center gap-2 rounded-[6px] border border-line bg-bg-soft pr-2.5 pl-1.5 text-[12px] text-muted transition-colors duration-150 hover:border-[#2a2a30] hover:text-text"
+              className="inline-flex h-8 items-center gap-2 rounded-[6px] border border-line bg-bg-soft pr-2.5 pl-1.5 text-[12px] text-muted transition-colors duration-150 hover:border-line-forte hover:text-text"
             >
-              <span className="inline-flex size-5 items-center justify-center rounded-[4px] bg-[rgba(227,30,36,0.14)] text-[11px] font-bold text-red">
+              <span className="inline-flex size-5 items-center justify-center rounded-[4px] bg-[color-mix(in_oklab,var(--red)_calc(0.14*100%),transparent)] text-[11px] font-bold text-red">
                 {inicial}
               </span>
               <span className="max-w-[130px] truncate max-sm:hidden">{apelido}</span>
@@ -64,7 +64,7 @@ export function BarraSuperior({ email }: { email: string }) {
                 type="button"
                 onClick={sair}
                 disabled={saindo}
-                className="flex w-full items-center gap-2 rounded-[6px] border border-[rgba(227,30,36,0.35)] bg-[rgba(227,30,36,0.08)] px-2.5 py-1.5 text-[12px] font-semibold text-red transition-colors duration-150 hover:bg-[rgba(227,30,36,0.16)] disabled:opacity-40"
+                className="flex w-full items-center gap-2 rounded-[6px] border border-[color-mix(in_oklab,var(--red)_calc(0.35*100%),transparent)] bg-[color-mix(in_oklab,var(--red)_calc(0.08*100%),transparent)] px-2.5 py-1.5 text-[12px] font-semibold text-red transition-colors duration-150 hover:bg-[color-mix(in_oklab,var(--red)_calc(0.16*100%),transparent)] disabled:opacity-40"
               >
                 <LogOut className="size-3.5" />
                 {saindo ? "Saindo" : "Sair"}

@@ -19,7 +19,7 @@ export function CartaoFantasma({
 
   return (
     <div
-      className="w-[268px] rotate-[1.5deg] cursor-grabbing rounded-[8px] border border-l-[3px] border-[#2a2a30] bg-bg-card p-3 shadow-[0_22px_45px_rgba(0,0,0,0.6)]"
+      className="w-[268px] rotate-[1.5deg] cursor-grabbing rounded-[8px] border border-l-[3px] border-line-forte bg-bg-card p-3 shadow-[0_22px_45px_rgba(0,0,0,0.6)]"
       style={{ borderLeftColor: cor }}
     >
       <div className="flex items-start gap-2">

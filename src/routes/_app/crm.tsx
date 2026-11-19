@@ -27,10 +27,10 @@ async function carregarBase(): Promise<BaseFunil | null> {
 export const Route = createFileRoute("/_app/crm")({
   head: () => ({
     meta: [
-      { title: "CRM, Lustro" },
-      { name: "description", content: "Funil comercial da Lustro em kanban." },
-      { property: "og:title", content: "CRM, Lustro" },
-      { property: "og:description", content: "Funil comercial da Lustro em kanban." },
+      { title: "CRM, Grupo GG" },
+      { name: "description", content: "Pipeline comercial em kanban." },
+      { property: "og:title", content: "CRM, Grupo GG" },
+      { property: "og:description", content: "Pipeline comercial em kanban." },
     ],
   }),
   loader: () => carregarBase(),

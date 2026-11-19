@@ -5,10 +5,10 @@ import { EmBreve } from "@/components/ui/em-breve";
 export const Route = createFileRoute("/_app/assistente")({
   head: () => ({
     meta: [
-      { title: "Assistente IA, Lustro" },
-      { name: "description", content: "Assistente IA no painel da Lustro." },
-      { property: "og:title", content: "Assistente IA, Lustro" },
-      { property: "og:description", content: "Assistente IA no painel da Lustro." },
+      { title: "Assistente IA, Grupo GG" },
+      { name: "description", content: "Assistente IA no Grupo GG." },
+      { property: "og:title", content: "Assistente IA, Grupo GG" },
+      { property: "og:description", content: "Assistente IA no Grupo GG." },
     ],
   }),
   component: () => (

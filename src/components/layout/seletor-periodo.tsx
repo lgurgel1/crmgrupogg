@@ -33,7 +33,7 @@ export function SeletorPeriodo({ compacto = false }: { compacto?: boolean }) {
         <button
           type="button"
           className={cn(
-            "inline-flex h-8 items-center gap-2 rounded-[6px] border border-line bg-bg-soft px-2.5 text-[12px] text-text transition-colors duration-150 hover:border-[#2a2a30] focus:border-[rgba(227,30,36,0.6)] focus:outline-none",
+            "inline-flex h-8 items-center gap-2 rounded-[6px] border border-line bg-bg-soft px-2.5 text-[12px] text-text transition-colors duration-150 hover:border-line-forte focus:border-[color-mix(in_oklab,var(--red)_calc(0.6*100%),transparent)] focus:outline-none",
             compacto ? "w-[198px]" : "max-w-[130px] sm:max-w-[210px]",
           )}
         >

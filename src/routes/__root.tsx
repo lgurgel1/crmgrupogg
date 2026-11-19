@@ -82,10 +82,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Lustro, painel" },
-      { name: "description", content: "Painel comercial e operacional da Lustro" },
-      { property: "og:title", content: "Lustro, painel" },
-      { property: "og:description", content: "Painel comercial e operacional da Lustro" },
+      { title: "Grupo GG, gestão" },
+      { name: "description", content: "Gestão comercial e financeira da Lustro e da VoaTech" },
+      { property: "og:title", content: "Grupo GG, gestão" },
+      { property: "og:description", content: "Gestão comercial e financeira da Lustro e da VoaTech" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -99,7 +99,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {
         rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;600;700;800&family=Playfair+Display:ital,wght@0,500;0,700;1,500;1,700&display=swap",
+        href: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap",
       },
     ],
   }),
@@ -139,7 +139,7 @@ function RootComponent() {
             border: "1px solid var(--line)",
             color: "var(--text)",
             borderRadius: "8px",
-            fontFamily: "Nunito, sans-serif",
+            fontFamily: "Inter, sans-serif",
             fontSize: "13px",
           },
         }}

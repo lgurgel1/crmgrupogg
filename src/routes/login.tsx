@@ -12,10 +12,10 @@ export const Route = createFileRoute("/login")({
   },
   head: () => ({
     meta: [
-      { title: "Entrar, Lustro" },
-      { name: "description", content: "Acesso ao painel da Lustro." },
-      { property: "og:title", content: "Entrar, Lustro" },
-      { property: "og:description", content: "Acesso ao painel da Lustro." },
+      { title: "Entrar, Grupo GG" },
+      { name: "description", content: "Acesso ao Grupo GG." },
+      { property: "og:title", content: "Entrar, Grupo GG" },
+      { property: "og:description", content: "Acesso ao Grupo GG." },
     ],
   }),
   component: () => (

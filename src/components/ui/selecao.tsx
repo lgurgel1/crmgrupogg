@@ -56,7 +56,7 @@ export function Selecao({
         aria-label={ariaLabel}
         className={cn(
           "inline-flex w-full items-center justify-between gap-2 rounded-[6px] border border-line bg-bg-soft px-3 text-text transition-colors duration-150",
-          "hover:border-[#2a2a30] focus:border-[rgba(227,30,36,0.6)] focus:outline-none",
+          "hover:border-line-forte focus:border-[color-mix(in_oklab,var(--red)_calc(0.6*100%),transparent)] focus:outline-none",
           "disabled:pointer-events-none disabled:opacity-40",
           "data-[placeholder]:text-dim",
           ALTURAS[tamanho],

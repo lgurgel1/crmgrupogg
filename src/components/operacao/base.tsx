@@ -129,7 +129,7 @@ export function Cabecalho({
   return (
     <header className="mb-6 flex flex-wrap items-end justify-between gap-4">
       <div>
-        <p className="label-secao mb-2">Lustro / Gestão</p>
+        <p className="label-secao mb-2">Grupo GG / Gestão</p>
         <h1 className="font-display text-3xl">{titulo}</h1>
         <p className="mt-2 max-w-2xl text-sm text-muted">{descricao}</p>
       </div>

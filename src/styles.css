@@ -11,18 +11,23 @@
    ============================================================ */
 
 :root {
-  --bg: #050506;
-  --bg-soft: #0c0c0e;
-  --bg-card: #101013;
-  --line: #1e1e22;
-  --line-soft: #141418;
-  --red: #e31e24;
-  --text: #ededef;
-  --muted: #8a8a92;
-  --dim: #5c5c64;
+  --bg: #0b0d12;
+  --bg-soft: #11141c;
+  --bg-card: #171b25;
+  --line: #292f3d;
+  --line-soft: #1c212c;
+  --line-forte: #3a4253;
+  --red: #5b8cff;
+  --text: #f5f7fa;
+  --muted: #98a2b3;
+  --dim: #667085;
 
   /* semanticas, permitidas apenas em indicador de resultado */
   --ok: #22c55e;
+  --perigo: #ef4444;
+  --empresa-gg: #5b8cff;
+  --empresa-lustro: #e31e24;
+  --empresa-voatech: #f97316;
   --warn: #f59e0b;
 
   color-scheme: dark;
@@ -34,15 +39,17 @@
   --color-bg-card: var(--bg-card);
   --color-line: var(--line);
   --color-line-soft: var(--line-soft);
+  --color-line-forte: var(--line-forte);
   --color-red: var(--red);
   --color-text: var(--text);
   --color-muted: var(--muted);
   --color-dim: var(--dim);
   --color-ok: var(--ok);
+  --color-perigo: var(--perigo);
   --color-warn: var(--warn);
 
-  --font-sans: "Nunito", "Segoe UI", system-ui, -apple-system, sans-serif;
-  --font-display: "Playfair Display", Georgia, "Times New Roman", serif;
+  --font-sans: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-display: "Inter", "Segoe UI", system-ui, sans-serif;
   --font-mono: ui-monospace, "Cascadia Mono", "Segoe UI Mono", Menlo, monospace;
 
   --radius-card: 8px;
@@ -61,20 +68,20 @@ body {
 body {
   background: var(--bg);
   color: var(--text);
-  font-family: "Nunito", "Segoe UI", system-ui, -apple-system, sans-serif;
+  font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
   font-weight: 400;
   -webkit-font-smoothing: antialiased;
 }
 
 ::selection {
-  background: rgba(227, 30, 36, 0.28);
+  background: color-mix(in oklab, var(--red) 30%, transparent);
   color: var(--text);
 }
 
 /* ---------- tipografia utilitaria ---------- */
 
 .font-display {
-  font-family: "Playfair Display", Georgia, "Times New Roman", serif;
+  font-family: "Inter", "Segoe UI", system-ui, sans-serif;
 }
 
 .label-secao {
@@ -107,13 +114,13 @@ body {
   border-radius: 99px;
 }
 .rolagem-fina::-webkit-scrollbar-thumb:hover {
-  background: #2a2a30;
+  background: var(--line-forte);
 }
 
 /* ---------- foco ---------- */
 
 :focus-visible {
-  outline: 1px solid rgba(227, 30, 36, 0.7);
+  outline: 1px solid color-mix(in oklab, var(--red) 70%, transparent);
   outline-offset: 1px;
 }
 
@@ -222,4 +229,12 @@ input[type="number"] {
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+}
+
+/* entrada suave das telas, sem mexer no layout */
+@keyframes gg-subir { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.anim-tela { animation: gg-subir 220ms cubic-bezier(.2,.7,.2,1) both; }
+@media (prefers-reduced-motion: reduce) {
+  .anim-tela, .anim-fade { animation: none; }
+  * { transition-duration: 0ms !important; }
 }

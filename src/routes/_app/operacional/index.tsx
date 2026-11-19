@@ -5,10 +5,10 @@ import { Operacional } from "@/components/operacao/operacional";
 export const Route = createFileRoute("/_app/operacional/")({
   head: () => ({
     meta: [
-      { title: "Operacional, Lustro" },
-      { name: "description", content: "Operacional no painel da Lustro." },
-      { property: "og:title", content: "Operacional, Lustro" },
-      { property: "og:description", content: "Operacional no painel da Lustro." },
+      { title: "Operacional, Grupo GG" },
+      { name: "description", content: "Operacional no Grupo GG." },
+      { property: "og:title", content: "Operacional, Grupo GG" },
+      { property: "og:description", content: "Operacional no Grupo GG." },
     ],
   }),
   component: () => (

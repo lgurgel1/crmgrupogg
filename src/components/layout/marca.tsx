@@ -1,19 +1,12 @@
 import { cn } from "@/lib/utils";
 
-export function Marca({
-  tamanho = 20,
-  className,
-}: {
-  tamanho?: number;
-  className?: string;
-}) {
+export function Marca({ tamanho = 20, className }: { tamanho?: number; className?: string }) {
   return (
     <span
-      className={cn("font-display leading-none font-bold tracking-tight", className)}
+      className={cn("font-display leading-none font-extrabold tracking-[0.04em] uppercase", className)}
       style={{ fontSize: tamanho }}
     >
-      Lustro
-      <span className="text-red">.</span>
+      Grupo GG<span className="text-red">.</span>
     </span>
   );
 }

@@ -5,10 +5,10 @@ import { Bastao } from "@/components/operacao/bastao";
 export const Route = createFileRoute("/_app/propostas/bastao")({
   head: () => ({
     meta: [
-      { title: "Passagem de bastão, Lustro" },
-      { name: "description", content: "Passagem de bastão no painel da Lustro." },
-      { property: "og:title", content: "Passagem de bastão, Lustro" },
-      { property: "og:description", content: "Passagem de bastão no painel da Lustro." },
+      { title: "Passagem de bastão, Grupo GG" },
+      { name: "description", content: "Passagem de bastão no Grupo GG." },
+      { property: "og:title", content: "Passagem de bastão, Grupo GG" },
+      { property: "og:description", content: "Passagem de bastão no Grupo GG." },
     ],
   }),
   component: () => (

@@ -5,10 +5,10 @@ import { Metas } from "@/components/operacao/metas";
 export const Route = createFileRoute("/_app/metas/financeiro")({
   head: () => ({
     meta: [
-      { title: "Metas financeiras, Lustro" },
-      { name: "description", content: "Metas financeiras no painel da Lustro." },
-      { property: "og:title", content: "Metas financeiras, Lustro" },
-      { property: "og:description", content: "Metas financeiras no painel da Lustro." },
+      { title: "Metas financeiras, Grupo GG" },
+      { name: "description", content: "Metas financeiras no Grupo GG." },
+      { property: "og:title", content: "Metas financeiras, Grupo GG" },
+      { property: "og:description", content: "Metas financeiras no Grupo GG." },
     ],
   }),
   component: () => (

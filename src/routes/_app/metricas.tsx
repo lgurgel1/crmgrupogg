@@ -5,10 +5,10 @@ import { Metricas } from "@/components/operacao/metricas";
 export const Route = createFileRoute("/_app/metricas")({
   head: () => ({
     meta: [
-      { title: "Métricas, Lustro" },
-      { name: "description", content: "Métricas no painel da Lustro." },
-      { property: "og:title", content: "Métricas, Lustro" },
-      { property: "og:description", content: "Métricas no painel da Lustro." },
+      { title: "Métricas, Grupo GG" },
+      { name: "description", content: "Métricas no Grupo GG." },
+      { property: "og:title", content: "Métricas, Grupo GG" },
+      { property: "og:description", content: "Métricas no Grupo GG." },
     ],
   }),
   component: () => (

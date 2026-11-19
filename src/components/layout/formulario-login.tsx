@@ -55,7 +55,7 @@ export function FormularioLogin() {
       >
         <h1 className="font-display text-[19px] font-medium">Entrar</h1>
         <p className="mt-1 mb-6 text-[13px] text-muted">
-          Acesso restrito ao time da Lustro.
+          Acesso restrito ao time do Grupo GG.
         </p>
 
         <div className="space-y-4">
@@ -66,7 +66,7 @@ export function FormularioLogin() {
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="voce@lustro.com.br"
+              placeholder="voce@empresa.com.br"
             />
           </Campo>
 
@@ -83,7 +83,7 @@ export function FormularioLogin() {
         </div>
 
         {erro ? (
-          <p className="mt-4 rounded-[6px] border border-[rgba(227,30,36,0.35)] bg-[rgba(227,30,36,0.08)] px-3 py-2 text-[12px] text-red">
+          <p className="mt-4 rounded-[6px] border border-[color-mix(in_oklab,var(--red)_calc(0.35*100%),transparent)] bg-[color-mix(in_oklab,var(--red)_calc(0.08*100%),transparent)] px-3 py-2 text-[12px] text-red">
             {erro}
           </p>
         ) : null}
