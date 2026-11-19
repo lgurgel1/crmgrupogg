@@ -1,0 +1,1049 @@
+export type Json =
+  | string
+  | number
+  | boolean
+  | null
+  | { [key: string]: Json | undefined }
+  | Json[]
+
+export type Database = {
+  // Allows to automatically instantiate createClient with right options
+  // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
+  __InternalSupabase: {
+    PostgrestVersion: "14.18"
+  }
+  public: {
+    Tables: {
+      clientes_lustro: {
+        Row: {
+          atualizado_em: string
+          briefing: string | null
+          cidade: string | null
+          criado_em: string
+          empresa: string | null
+          fim_contrato: string | null
+          id: string
+          inicio_contrato: string | null
+          instagram: string | null
+          lead_id: string | null
+          nome: string
+          nps: number | null
+          plano: string | null
+          responsavel: string | null
+          status: string
+          telefone: string | null
+          valor_mensal: number | null
+        }
+        Insert: {
+          atualizado_em?: string
+          briefing?: string | null
+          cidade?: string | null
+          criado_em?: string
+          empresa?: string | null
+          fim_contrato?: string | null
+          id?: string
+          inicio_contrato?: string | null
+          instagram?: string | null
+          lead_id?: string | null
+          nome: string
+          nps?: number | null
+          plano?: string | null
+          responsavel?: string | null
+          status?: string
+          telefone?: string | null
+          valor_mensal?: number | null
+        }
+        Update: {
+          atualizado_em?: string
+          briefing?: string | null
+          cidade?: string | null
+          criado_em?: string
+          empresa?: string | null
+          fim_contrato?: string | null
+          id?: string
+          inicio_contrato?: string | null
+          instagram?: string | null
+          lead_id?: string | null
+          nome?: string
+          nps?: number | null
+          plano?: string | null
+          responsavel?: string | null
+          status?: string
+          telefone?: string | null
+          valor_mensal?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "clientes_lustro_lead_id_fkey"
+            columns: ["lead_id"]
+            isOneToOne: false
+            referencedRelation: "leads_lustro"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      closers_lustro: {
+        Row: {
+          ativo: boolean
+          cor: string
+          criado_em: string
+          email: string | null
+          id: string
+          nome: string
+        }
+        Insert: {
+          ativo?: boolean
+          cor?: string
+          criado_em?: string
+          email?: string | null
+          id?: string
+          nome: string
+        }
+        Update: {
+          ativo?: boolean
+          cor?: string
+          criado_em?: string
+          email?: string | null
+          id?: string
+          nome?: string
+        }
+        Relationships: []
+      }
+      etapas_lustro: {
+        Row: {
+          chave: string
+          funil_id: string
+          id: string
+          limite_atencao_horas: number | null
+          limite_critico_horas: number | null
+          nome: string
+          ordem: number
+          tipo: string
+        }
+        Insert: {
+          chave: string
+          funil_id: string
+          id?: string
+          limite_atencao_horas?: number | null
+          limite_critico_horas?: number | null
+          nome: string
+          ordem: number
+          tipo?: string
+        }
+        Update: {
+          chave?: string
+          funil_id?: string
+          id?: string
+          limite_atencao_horas?: number | null
+          limite_critico_horas?: number | null
+          nome?: string
+          ordem?: number
+          tipo?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "etapas_lustro_funil_id_fkey"
+            columns: ["funil_id"]
+            isOneToOne: false
+            referencedRelation: "funis_lustro"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      etiquetas_lustro: {
+        Row: {
+          cor: string
+          id: string
+          nome: string
+        }
+        Insert: {
+          cor?: string
+          id?: string
+          nome: string
+        }
+        Update: {
+          cor?: string
+          id?: string
+          nome?: string
+        }
+        Relationships: []
+      }
+      financeiro_lustro: {
+        Row: {
+          atualizado_em: string
+          cancelado: boolean
+          categoria: string | null
+          cliente_id: string | null
+          competencia: string
+          criado_em: string
+          descricao: string
+          id: string
+          lead_id: string | null
+          pago_em: string | null
+          recorrente: boolean
+          tipo: string
+          valor: number
+        }
+        Insert: {
+          atualizado_em?: string
+          cancelado?: boolean
+          categoria?: string | null
+          cliente_id?: string | null
+          competencia: string
+          criado_em?: string
+          descricao: string
+          id?: string
+          lead_id?: string | null
+          pago_em?: string | null
+          recorrente?: boolean
+          tipo: string
+          valor: number
+        }
+        Update: {
+          atualizado_em?: string
+          cancelado?: boolean
+          categoria?: string | null
+          cliente_id?: string | null
+          competencia?: string
+          criado_em?: string
+          descricao?: string
+          id?: string
+          lead_id?: string | null
+          pago_em?: string | null
+          recorrente?: boolean
+          tipo?: string
+          valor?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "financeiro_lustro_cliente_id_fkey"
+            columns: ["cliente_id"]
+            isOneToOne: false
+            referencedRelation: "clientes_lustro"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "financeiro_lustro_lead_id_fkey"
+            columns: ["lead_id"]
+            isOneToOne: false
+            referencedRelation: "leads_lustro"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      funis_lustro: {
+        Row: {
+          ativo: boolean
+          criado_em: string
+          id: string
+          nome: string
+          padrao: boolean
+        }
+        Insert: {
+          ativo?: boolean
+          criado_em?: string
+          id?: string
+          nome: string
+          padrao?: boolean
+        }
+        Update: {
+          ativo?: boolean
+          criado_em?: string
+          id?: string
+          nome?: string
+          padrao?: boolean
+        }
+        Relationships: []
+      }
+      interacoes_lustro: {
+        Row: {
+          criado_em: string
+          de: string | null
+          descricao: string | null
+          id: string
+          lead_id: string
+          para: string | null
+          tipo: string
+          usuario: string | null
+        }
+        Insert: {
+          criado_em?: string
+          de?: string | null
+          descricao?: string | null
+          id?: string
+          lead_id: string
+          para?: string | null
+          tipo: string
+          usuario?: string | null
+        }
+        Update: {
+          criado_em?: string
+          de?: string | null
+          descricao?: string | null
+          id?: string
+          lead_id?: string
+          para?: string | null
+          tipo?: string
+          usuario?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "interacoes_lustro_lead_id_fkey"
+            columns: ["lead_id"]
+            isOneToOne: false
+            referencedRelation: "leads_lustro"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      investimento_midia_lustro: {
+        Row: {
+          campanha: string | null
+          criado_em: string
+          data: string
+          id: string
+          plataforma: string
+          valor: number
+        }
+        Insert: {
+          campanha?: string | null
+          criado_em?: string
+          data: string
+          id?: string
+          plataforma?: string
+          valor: number
+        }
+        Update: {
+          campanha?: string | null
+          criado_em?: string
+          data?: string
+          id?: string
+          plataforma?: string
+          valor?: number
+        }
+        Relationships: []
+      }
+      lead_etiquetas_lustro: {
+        Row: {
+          etiqueta_id: string
+          lead_id: string
+        }
+        Insert: {
+          etiqueta_id: string
+          lead_id: string
+        }
+        Update: {
+          etiqueta_id?: string
+          lead_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "lead_etiquetas_lustro_etiqueta_id_fkey"
+            columns: ["etiqueta_id"]
+            isOneToOne: false
+            referencedRelation: "etiquetas_lustro"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "lead_etiquetas_lustro_lead_id_fkey"
+            columns: ["lead_id"]
+            isOneToOne: false
+            referencedRelation: "leads_lustro"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      leads_lustro: {
+        Row: {
+          ad_name: string | null
+          adset_name: string | null
+          atualizado_em: string
+          briefing_closer: string | null
+          campaign_name: string | null
+          categoria: string | null
+          closer_id: string | null
+          criado_em: string
+          disposicao: string | null
+          email: string | null
+          empresa: string | null
+          etapa_alterada_em: string
+          etapa_id: string
+          faturamento_faixa: string | null
+          faturamento_valor: number | null
+          funil_id: string
+          id: string
+          instagram: string | null
+          ja_investe: string | null
+          motivo_perda: string | null
+          nome: string
+          observacoes: string | null
+          origem: string | null
+          origem_texto: string | null
+          payload_bruto: Json | null
+          pontuacao: number
+          proximo_contato_em: string | null
+          qualificado: boolean
+          recebido_em: string
+          respostas: Json
+          reuniao_em: string | null
+          segmento: string | null
+          telefone: string | null
+          utm_campaign: string | null
+          utm_content: string | null
+          utm_medium: string | null
+          utm_source: string | null
+          utm_term: string | null
+          valor_fechado: number | null
+          valor_negociacao: number | null
+        }
+        Insert: {
+          ad_name?: string | null
+          adset_name?: string | null
+          atualizado_em?: string
+          briefing_closer?: string | null
+          campaign_name?: string | null
+          categoria?: string | null
+          closer_id?: string | null
+          criado_em?: string
+          disposicao?: string | null
+          email?: string | null
+          empresa?: string | null
+          etapa_alterada_em?: string
+          etapa_id: string
+          faturamento_faixa?: string | null
+          faturamento_valor?: number | null
+          funil_id: string
+          id?: string
+          instagram?: string | null
+          ja_investe?: string | null
+          motivo_perda?: string | null
+          nome: string
+          observacoes?: string | null
+          origem?: string | null
+          origem_texto?: string | null
+          payload_bruto?: Json | null
+          pontuacao?: number
+          proximo_contato_em?: string | null
+          qualificado?: boolean
+          recebido_em?: string
+          respostas?: Json
+          reuniao_em?: string | null
+          segmento?: string | null
+          telefone?: string | null
+          utm_campaign?: string | null
+          utm_content?: string | null
+          utm_medium?: string | null
+          utm_source?: string | null
+          utm_term?: string | null
+          valor_fechado?: number | null
+          valor_negociacao?: number | null
+        }
+        Update: {
+          ad_name?: string | null
+          adset_name?: string | null
+          atualizado_em?: string
+          briefing_closer?: string | null
+          campaign_name?: string | null
+          categoria?: string | null
+          closer_id?: string | null
+          criado_em?: string
+          disposicao?: string | null
+          email?: string | null
+          empresa?: string | null
+          etapa_alterada_em?: string
+          etapa_id?: string
+          faturamento_faixa?: string | null
+          faturamento_valor?: number | null
+          funil_id?: string
+          id?: string
+          instagram?: string | null
+          ja_investe?: string | null
+          motivo_perda?: string | null
+          nome?: string
+          observacoes?: string | null
+          origem?: string | null
+          origem_texto?: string | null
+          payload_bruto?: Json | null
+          pontuacao?: number
+          proximo_contato_em?: string | null
+          qualificado?: boolean
+          recebido_em?: string
+          respostas?: Json
+          reuniao_em?: string | null
+          segmento?: string | null
+          telefone?: string | null
+          utm_campaign?: string | null
+          utm_content?: string | null
+          utm_medium?: string | null
+          utm_source?: string | null
+          utm_term?: string | null
+          valor_fechado?: number | null
+          valor_negociacao?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "leads_lustro_closer_id_fkey"
+            columns: ["closer_id"]
+            isOneToOne: false
+            referencedRelation: "closers_lustro"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "leads_lustro_etapa_id_fkey"
+            columns: ["etapa_id"]
+            isOneToOne: false
+            referencedRelation: "etapas_lustro"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "leads_lustro_funil_id_fkey"
+            columns: ["funil_id"]
+            isOneToOne: false
+            referencedRelation: "funis_lustro"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ligacoes_lustro: {
+        Row: {
+          atendeu: boolean
+          closer_id: string | null
+          criado_em: string
+          descricao: string | null
+          id: string
+          lead_id: string
+        }
+        Insert: {
+          atendeu: boolean
+          closer_id?: string | null
+          criado_em?: string
+          descricao?: string | null
+          id?: string
+          lead_id: string
+        }
+        Update: {
+          atendeu?: boolean
+          closer_id?: string | null
+          criado_em?: string
+          descricao?: string | null
+          id?: string
+          lead_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ligacoes_lustro_closer_id_fkey"
+            columns: ["closer_id"]
+            isOneToOne: false
+            referencedRelation: "closers_lustro"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ligacoes_lustro_lead_id_fkey"
+            columns: ["lead_id"]
+            isOneToOne: false
+            referencedRelation: "leads_lustro"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      materiais_lustro: {
+        Row: {
+          arquivo: string | null
+          criado_em: string
+          descricao: string | null
+          id: string
+          link: string | null
+          titulo: string
+        }
+        Insert: {
+          arquivo?: string | null
+          criado_em?: string
+          descricao?: string | null
+          id?: string
+          link?: string | null
+          titulo: string
+        }
+        Update: {
+          arquivo?: string | null
+          criado_em?: string
+          descricao?: string | null
+          id?: string
+          link?: string | null
+          titulo?: string
+        }
+        Relationships: []
+      }
+      metas_lustro: {
+        Row: {
+          alvo: number
+          area: string
+          closer_id: string | null
+          criado_em: string
+          id: string
+          indicador: string
+          periodo: string
+        }
+        Insert: {
+          alvo: number
+          area: string
+          closer_id?: string | null
+          criado_em?: string
+          id?: string
+          indicador: string
+          periodo: string
+        }
+        Update: {
+          alvo?: number
+          area?: string
+          closer_id?: string | null
+          criado_em?: string
+          id?: string
+          indicador?: string
+          periodo?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "metas_lustro_closer_id_fkey"
+            columns: ["closer_id"]
+            isOneToOne: false
+            referencedRelation: "closers_lustro"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      propostas_lustro: {
+        Row: {
+          atualizado_em: string
+          criado_em: string
+          enviada_em: string | null
+          id: string
+          lead_id: string
+          link: string | null
+          observacoes: string | null
+          plano: string | null
+          status: string
+          titulo: string
+          validade: string | null
+          valor: number
+        }
+        Insert: {
+          atualizado_em?: string
+          criado_em?: string
+          enviada_em?: string | null
+          id?: string
+          lead_id: string
+          link?: string | null
+          observacoes?: string | null
+          plano?: string | null
+          status?: string
+          titulo: string
+          validade?: string | null
+          valor: number
+        }
+        Update: {
+          atualizado_em?: string
+          criado_em?: string
+          enviada_em?: string | null
+          id?: string
+          lead_id?: string
+          link?: string | null
+          observacoes?: string | null
+          plano?: string | null
+          status?: string
+          titulo?: string
+          validade?: string | null
+          valor?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "propostas_lustro_lead_id_fkey"
+            columns: ["lead_id"]
+            isOneToOne: false
+            referencedRelation: "leads_lustro"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      reunioes_lustro: {
+        Row: {
+          atualizado_em: string
+          closer_id: string | null
+          criado_em: string
+          fim: string
+          id: string
+          inicio: string
+          lead_id: string | null
+          link_reuniao: string | null
+          notas: string | null
+          status: string
+          titulo: string
+        }
+        Insert: {
+          atualizado_em?: string
+          closer_id?: string | null
+          criado_em?: string
+          fim: string
+          id?: string
+          inicio: string
+          lead_id?: string | null
+          link_reuniao?: string | null
+          notas?: string | null
+          status?: string
+          titulo: string
+        }
+        Update: {
+          atualizado_em?: string
+          closer_id?: string | null
+          criado_em?: string
+          fim?: string
+          id?: string
+          inicio?: string
+          lead_id?: string | null
+          link_reuniao?: string | null
+          notas?: string | null
+          status?: string
+          titulo?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "reunioes_lustro_closer_id_fkey"
+            columns: ["closer_id"]
+            isOneToOne: false
+            referencedRelation: "closers_lustro"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "reunioes_lustro_lead_id_fkey"
+            columns: ["lead_id"]
+            isOneToOne: false
+            referencedRelation: "leads_lustro"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      scoring_faixas_lustro: {
+        Row: {
+          categoria: string
+          cor: string
+          id: string
+          pontos_max: number
+          pontos_min: number
+        }
+        Insert: {
+          categoria: string
+          cor: string
+          id?: string
+          pontos_max: number
+          pontos_min: number
+        }
+        Update: {
+          categoria?: string
+          cor?: string
+          id?: string
+          pontos_max?: number
+          pontos_min?: number
+        }
+        Relationships: []
+      }
+      scoring_regras_lustro: {
+        Row: {
+          ativo: boolean
+          campo: string
+          id: string
+          pontos: number
+          valor: string
+        }
+        Insert: {
+          ativo?: boolean
+          campo: string
+          id?: string
+          pontos: number
+          valor: string
+        }
+        Update: {
+          ativo?: boolean
+          campo?: string
+          id?: string
+          pontos?: number
+          valor?: string
+        }
+        Relationships: []
+      }
+      tarefas_lustro: {
+        Row: {
+          atualizado_em: string
+          cliente_id: string | null
+          concluida_em: string | null
+          criado_em: string
+          descricao: string | null
+          id: string
+          prazo: string | null
+          prioridade: string | null
+          responsavel: string | null
+          status: string
+          titulo: string
+        }
+        Insert: {
+          atualizado_em?: string
+          cliente_id?: string | null
+          concluida_em?: string | null
+          criado_em?: string
+          descricao?: string | null
+          id?: string
+          prazo?: string | null
+          prioridade?: string | null
+          responsavel?: string | null
+          status?: string
+          titulo: string
+        }
+        Update: {
+          atualizado_em?: string
+          cliente_id?: string | null
+          concluida_em?: string | null
+          criado_em?: string
+          descricao?: string | null
+          id?: string
+          prazo?: string | null
+          prioridade?: string | null
+          responsavel?: string | null
+          status?: string
+          titulo?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tarefas_lustro_cliente_id_fkey"
+            columns: ["cliente_id"]
+            isOneToOne: false
+            referencedRelation: "clientes_lustro"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      webhook_eventos_lustro: {
+        Row: {
+          criado_em: string
+          erro: string | null
+          id: string
+          lead_id: string | null
+          origem: string
+          payload: Json
+          processado: boolean
+        }
+        Insert: {
+          criado_em?: string
+          erro?: string | null
+          id?: string
+          lead_id?: string | null
+          origem?: string
+          payload: Json
+          processado?: boolean
+        }
+        Update: {
+          criado_em?: string
+          erro?: string | null
+          id?: string
+          lead_id?: string | null
+          origem?: string
+          payload?: Json
+          processado?: boolean
+        }
+        Relationships: [
+          {
+            foreignKeyName: "webhook_eventos_lustro_lead_id_fkey"
+            columns: ["lead_id"]
+            isOneToOne: false
+            referencedRelation: "leads_lustro"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+    }
+    Views: {
+      [_ in never]: never
+    }
+    Functions: {
+      agendar_reuniao_lustro: {
+        Args: {
+          p_closer_id: string
+          p_fim: string
+          p_inicio: string
+          p_lead_id: string
+        }
+        Returns: string
+      }
+      alterar_proposta_lustro: {
+        Args: { p_proposta_id: string; p_status: string }
+        Returns: undefined
+      }
+      atualizar_reuniao_lustro: {
+        Args: { p_notas?: string; p_reuniao_id: string; p_status: string }
+        Returns: undefined
+      }
+      calcular_pontuacao_lustro: {
+        Args: {
+          p_disposicao: string
+          p_faturamento: string
+          p_ja_investe?: string
+          p_segmento?: string
+        }
+        Returns: {
+          categoria: string
+          pontos: number
+          qualificado: boolean
+        }[]
+      }
+      criar_funil_lustro: { Args: { p_nome: string }; Returns: string }
+      passagem_de_bastao_lustro: {
+        Args: {
+          p_briefing: string
+          p_inicio: string
+          p_lead_id: string
+          p_meses: number
+          p_plano: string
+          p_responsavel: string
+          p_valor_fechado: number
+          p_valor_mensal: number
+        }
+        Returns: string
+      }
+      registrar_followup_lustro: {
+        Args: {
+          p_data: string
+          p_etapa_id: string
+          p_lead_id: string
+          p_notas?: string
+        }
+        Returns: undefined
+      }
+    }
+    Enums: {
+      [_ in never]: never
+    }
+    CompositeTypes: {
+      [_ in never]: never
+    }
+  }
+}
+
+type DatabaseWithoutInternals = Omit<Database, "__InternalSupabase">
+
+type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "public">]
+
+export type Tables<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+        DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+      DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])[TableName] extends {
+      Row: infer R
+    }
+    ? R
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])
+    ? (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
+        Row: infer R
+      }
+      ? R
+      : never
+    : never
+
+export type TablesInsert<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Insert: infer I
+    }
+    ? I
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Insert: infer I
+      }
+      ? I
+      : never
+    : never
+
+export type TablesUpdate<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Update: infer U
+    }
+    ? U
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Update: infer U
+      }
+      ? U
+      : never
+    : never
+
+export type Enums<
+  DefaultSchemaEnumNameOrOptions extends
+    | keyof DefaultSchema["Enums"]
+    | { schema: keyof DatabaseWithoutInternals },
+  EnumName extends (DefaultSchemaEnumNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
+    : never) = never,
+> = DefaultSchemaEnumNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
+  : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
+    ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
+    : never
+
+export type CompositeTypes<
+  PublicCompositeTypeNameOrOptions extends
+    | keyof DefaultSchema["CompositeTypes"]
+    | { schema: keyof DatabaseWithoutInternals },
+  CompositeTypeName extends (PublicCompositeTypeNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
+    : never) = never,
+> = PublicCompositeTypeNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
+  : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
+    ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
+    : never
+
+export const Constants = {
+  public: {
+    Enums: {},
+  },
+} as const
