@@ -4,6 +4,6 @@
 - [ ] Fase 3: comercial (pipeline por empresa, conversão em cliente+contrato, motivos de perda, origens)
 - [ ] Fase 4: gestão (cliente 360°, renovações, metas com ritmo, projetos/tarefas/entregáveis)
 - [ ] Fase 5: relatórios, notificações, automações
-- [ ] Token do webhook do Respondi (aguarda o usuário)
+- [x] Token do webhook do Respondi salvo pelo formulário seguro
 - [x] Respondi: recepção segura, respostas flexíveis, primeira etapa da Lustro e duplicados em 10 minutos
-- [ ] Respondi: conferir uma entrega real no kanban (aguarda token e envio do formulário pelo usuário)
+- [ ] Respondi: conferir uma entrega real no kanban (aguarda envio do formulário pelo usuário)
