@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { comparaConstante } from "@/lib/webhook/token";
 import { processarEvento } from "@/lib/webhook/processar";
-import type { Json } from "@/types/database";
+import type { Json, JsonNaoNulo } from "@/types/database";
 
 
 /**
@@ -150,7 +150,7 @@ async function supabaseAdmin() {
 }
 
 async function gravar(linha: {
-  payload: Json;
+  payload: JsonNaoNulo;
   erro: string | null;
 }) {
   return (await supabaseAdmin())
@@ -179,7 +179,7 @@ async function POST(request: Request) {
     };
   }
 
-  const payload: Json = {
+  const payload: JsonNaoNulo = {
     corpo: leitura.corpo,
     ...(leitura.corpo_bruto !== undefined
       ? { corpo_bruto: leitura.corpo_bruto }

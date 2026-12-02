@@ -1,5 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import type { Database, Json, TablesUpdate } from "@/types/database";
+import type { Database, JsonNaoNulo, TablesUpdate } from "@/types/database";
 import { extrairLead, type LeadExtraido } from "@/lib/webhook/extrair";
 
 type Cliente = SupabaseClient<Database>;
@@ -113,8 +113,8 @@ export async function processarEvento(
     campaign_name: sePreenchido(lead.campaign_name),
     adset_name: sePreenchido(lead.adset_name),
     ad_name: sePreenchido(lead.ad_name),
-    respostas: lead.respostas as unknown as Json,
-    payload_bruto: corpo as Json,
+    respostas: lead.respostas as unknown as JsonNaoNulo,
+    payload_bruto: corpo as JsonNaoNulo,
   };
 
   // lead que ja existe nao vira registro novo, e reconhecido pelo telefone
