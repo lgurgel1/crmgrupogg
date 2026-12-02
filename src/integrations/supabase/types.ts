@@ -1411,6 +1411,13 @@ export type Database = {
       gg_eh_admin: { Args: { _user?: string }; Returns: boolean }
       gg_eh_membro: { Args: Record<PropertyKey, never>; Returns: boolean }
       gg_no_escopo: { Args: { _org: string }; Returns: boolean }
+      gg_receber_respondi: {
+        Args: { p_evento_id?: string; p_lead: Json }
+        Returns: {
+          criado: boolean
+          lead_id: string
+        }[]
+      }
       gg_tem_acesso: { Args: { _org: string }; Returns: boolean }
       passagem_de_bastao_lustro: {
         Args: {

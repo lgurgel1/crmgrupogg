@@ -33,7 +33,8 @@ use the editor.
 - The panel lives under the pathless `src/routes/_app` layout with `ssr: false`, because the Supabase session is stored in the browser and RLS needs it for every read.
 - Imported components keep Next-style navigation through `@/lib/navegar` (Link/useRouter/usePathname/useSearchParams shim over TanStack Router), so ported code stays close to the original.
 - `@/types/database` re-exports the generated Supabase types so the imported code always matches the live schema; never hand-edit table types.
-- Respondi webhooks live under `src/routes/api/public/webhook/*` and verify `RESPONDI_WEBHOOK_TOKEN` (or a panel session bearer token for reprocessing) inside the handler.
+- Respondi webhooks live under `src/routes/api/public/webhook/*`: intake verifies `RESPONDI_WEBHOOK_TOKEN`; reprocessing verifies an authenticated group administrator because it reads existing private events.
+- Respondi intake uses the service-only `gg_receber_respondi` transaction for tenant selection, first-stage insertion and ten-minute phone deduplication; this prevents concurrent deliveries from creating duplicates without overwriting existing leads.
 - tsconfig keeps `exactOptionalPropertyTypes`, `noUncheckedIndexedAccess` and `noPropertyAccessFromIndexSignature` off so the imported code compiles unchanged.
 - Multi-company: every main `*_lustro` table has `organizacao_id`; the browser sends the chosen company in the `x-gg-org` header (`@/lib/empresa`), and RLS (`gg_tem_acesso` + `gg_no_escopo`) filters reads while the `gg_definir_org` trigger stamps inserts. Never filter by company only in the client.
 - Financial math (MRR/TCV, receivables, expense totals, rateio) lives only in pure functions in `src/lib/financeiro-gg.ts` with tests in `src/test/financeiro-gg.test.ts`; screens just render their output so the rules stay testable.

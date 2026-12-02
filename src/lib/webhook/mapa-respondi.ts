@@ -20,6 +20,8 @@ export type CampoRespondi =
   | "email"
   | "instagram"
   | "empresa"
+  | "servico"
+  | "veiculo"
   | "faturamento"
   | "disposicao"
   | "ja_investe"
@@ -45,6 +47,8 @@ type Regra = {
 };
 
 export const MAPA_RESPONDI: Regra[] = [
+  { campo: "servico", titulos: [], padrao: /\bservico\b/ },
+  { campo: "veiculo", titulos: [], padrao: /\b(veiculo|carro|automovel)\b/ },
   {
     campo: "telefone",
     titulos: ["Qual seu telefone com Whatsapp?", "Qual seu telefone com WhatsApp?"],

@@ -5,3 +5,5 @@
 - [ ] Fase 4: gestão (cliente 360°, renovações, metas com ritmo, projetos/tarefas/entregáveis)
 - [ ] Fase 5: relatórios, notificações, automações
 - [ ] Token do webhook do Respondi (aguarda o usuário)
+- [x] Respondi: recepção segura, respostas flexíveis, primeira etapa da Lustro e duplicados em 10 minutos
+- [ ] Respondi: conferir uma entrega real no kanban (aguarda token e envio do formulário pelo usuário)

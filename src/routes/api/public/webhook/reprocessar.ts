@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { createClient } from "@supabase/supabase-js";
-import { comparaConstante } from "@/lib/webhook/token";
+import { z } from "zod";
 import { processarEvento } from "@/lib/webhook/processar";
 
 
@@ -10,31 +10,29 @@ import { processarEvento } from "@/lib/webhook/processar";
  * Serve para quando o mapeamento muda, ou quando o disparo chegou antes de a
  * criacao de lead existir, sem precisar preencher o formulario de novo.
  *
- * Aceita duas autenticacoes: sessao do painel, que e o botao Reprocessar na
- * tela de Webhook, e o token do webhook, para uso por linha de comando. O
- * token ja permite inserir evento, entao nao ganha poder novo aqui.
+ * Reprocessamento exige sessão de administrador do grupo. O token de recepção
+ * permite apenas entregar formulários, nunca ler eventos ou dados existentes.
  */
 
 
-async function autorizado(request: Request) {
-  const esperado = process.env.RESPONDI_WEBHOOK_TOKEN;
-  const recebido =
-    request.headers.get("x-webhook-token") ??
-    new URL(request.url).searchParams.get("token");
-
-  if (esperado && recebido && comparaConstante(recebido, esperado)) return true;
-
+export async function autorizado(request: Request) {
   // sessao do painel: o navegador manda o access token no Authorization
   const bearer = request.headers.get("authorization")?.replace(/^Bearer\s+/i, "");
   if (!bearer) return false;
-  const supabase = createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_PUBLISHABLE_KEY!, {
+  const url = process.env["SUPABASE_URL"];
+  const key = process.env["SUPABASE_PUBLISHABLE_KEY"];
+  if (!url || !key) return false;
+  const supabase = createClient(url, key, {
     auth: { persistSession: false, autoRefreshToken: false },
+    global: { headers: { Authorization: `Bearer ${bearer}` } },
   });
   const {
     data: { user },
   } = await supabase.auth.getUser(bearer);
 
-  return Boolean(user);
+  if (!user) return false;
+  const { data, error } = await supabase.rpc("gg_eh_admin", { _user: user.id });
+  return !error && data === true;
 }
 
 async function POST(request: Request) {
@@ -42,11 +40,13 @@ async function POST(request: Request) {
     return Response.json({ ok: false, erro: "não autorizado" }, { status: 401 });
   }
 
-  let corpo: { evento_id?: string; todos?: boolean } = {};
+  let corpo: { evento_id?: string; todos?: boolean };
   try {
-    corpo = (await request.json()) as typeof corpo;
+    corpo = z.object({ evento_id: z.string().uuid().optional(), todos: z.boolean().optional() })
+      .refine((v) => Boolean(v.evento_id) || v.todos === true)
+      .parse(await request.json());
   } catch {
-    // sem corpo, cai no modo todos
+    return Response.json({ ok: false, erro: "Informe o evento ou todos=true." }, { status: 400 });
   }
 
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -68,7 +68,7 @@ async function POST(request: Request) {
   const { data: eventos, error } = await consulta;
 
   if (error) {
-    return Response.json({ ok: false, erro: error.message }, { status: 500 });
+    return Response.json({ ok: false, erro: "Falha ao consultar eventos." }, { status: 500 });
   }
   if (!eventos || eventos.length === 0) {
     return Response.json(
@@ -105,7 +105,7 @@ async function POST(request: Request) {
         qualificado: lead.qualificado,
       });
     } catch (e) {
-      const mensagem = e instanceof Error ? e.message : String(e);
+      const mensagem = "Falha ao processar. Confira as respostas do evento.";
       await supabase
         .from("webhook_eventos_lustro")
         .update({ erro: `Reprocessamento falhou. ${mensagem}` })

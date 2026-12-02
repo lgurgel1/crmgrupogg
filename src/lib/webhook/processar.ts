@@ -1,5 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import type { Database, JsonNaoNulo, TablesUpdate } from "@/types/database";
+import type { Database, JsonNaoNulo } from "@/types/database";
 import { extrairLead, type LeadExtraido } from "@/lib/webhook/extrair";
 
 type Cliente = SupabaseClient<Database>;
@@ -67,26 +67,10 @@ export async function processarEvento(
     );
   }
 
-  // funil padrao e a primeira etapa dele
-  const { data: funil } = await supabase
-    .from("funis_lustro")
-    .select("id")
-    .eq("ativo", true)
-    .order("padrao", { ascending: false })
-    .limit(1)
-    .maybeSingle();
-
-  if (!funil) throw new Error("Nenhum funil ativo para receber o lead.");
-
-  const { data: etapa } = await supabase
-    .from("etapas_lustro")
-    .select("id")
-    .eq("funil_id", funil.id)
-    .order("ordem", { ascending: true })
-    .limit(1)
-    .maybeSingle();
-
-  if (!etapa) throw new Error("O funil não tem etapas cadastradas.");
+  if (lead.telefone && !/^55\d{10,11}$/.test(lead.telefone)) {
+    throw new Error("Telefone brasileiro inválido.");
+  }
+  if ((lead.nome?.length ?? 0) > 500) throw new Error("Nome excede o limite permitido.");
 
   const nota = await pontuar(supabase, lead);
 
@@ -105,6 +89,7 @@ export async function processarEvento(
     qualificado: nota.qualificado,
     origem: lead.origem,
     origem_texto: sePreenchido(lead.origem_texto),
+    observacoes: lead.observacoes,
     utm_source: sePreenchido(lead.utm_source),
     utm_medium: sePreenchido(lead.utm_medium),
     utm_campaign: sePreenchido(lead.utm_campaign),
@@ -117,83 +102,21 @@ export async function processarEvento(
     payload_bruto: corpo as JsonNaoNulo,
   };
 
-  // lead que ja existe nao vira registro novo, e reconhecido pelo telefone
-  const existente = lead.telefone
-    ? (
-        await supabase
-          .from("leads_lustro")
-          .select("id, etapa_id, nome")
-          .eq("telefone", lead.telefone)
-          .order("recebido_em", { ascending: false })
-          .limit(1)
-          .maybeSingle()
-      ).data
-    : null;
-
-  let leadId: string;
-  let criado: boolean;
-
-  if (existente) {
-    const patch: TablesUpdate<"leads_lustro"> = { ...comuns };
-
-    // volta para a primeira etapa so quando estava em perdido
-    const { data: etapaAtual } = await supabase
-      .from("etapas_lustro")
-      .select("tipo")
-      .eq("id", existente.etapa_id)
-      .maybeSingle();
-
-    if (etapaAtual?.tipo === "perdido") patch.etapa_id = etapa.id;
-
-    const { error } = await supabase
-      .from("leads_lustro")
-      .update(patch)
-      .eq("id", existente.id);
-
-    if (error) throw new Error(`Falha ao atualizar o lead: ${error.message}`);
-
-    await supabase.from("interacoes_lustro").insert({
-      lead_id: existente.id,
-      tipo: "nota",
-      descricao:
-        "Preencheu o formulário de novo. Respostas e pontuação atualizadas." +
-        (etapaAtual?.tipo === "perdido" ? " Voltou para a primeira etapa." : ""),
-      usuario: "Webhook Respondi",
-    });
-
-    leadId = existente.id;
-    criado = false;
-  } else {
-    const { data, error } = await supabase
-      .from("leads_lustro")
-      .insert({
-        ...comuns,
-        funil_id: funil.id,
-        etapa_id: etapa.id,
-        ...(lead.recebido_em ? { recebido_em: lead.recebido_em } : {}),
-      })
-      .select("id")
-      .single();
-
-    if (error || !data) {
-      throw new Error(`Falha ao criar o lead: ${error?.message}`);
-    }
-
-    leadId = data.id;
-    criado = true;
-  }
+  // A transação escolhe empresa/etapa e serializa entregas concorrentes por telefone.
+  const { data, error } = await supabase.rpc("gg_receber_respondi", {
+    p_lead: JSON.parse(JSON.stringify(comuns)) as JsonNaoNulo,
+    ...(eventoId ? { p_evento_id: eventoId } : {}),
+  });
+  if (error) throw new Error("Falha ao salvar o lead do formulário.");
+  const resultado = data?.[0];
+  if (!resultado) throw new Error("O banco não confirmou o recebimento.");
+  const leadId = resultado.lead_id;
+  const criado = resultado.criado;
 
   const aviso =
     lead.nao_mapeadas.length > 0
       ? `Perguntas sem campo correspondente, guardadas em respostas: ${lead.nao_mapeadas.join(" | ")}`
       : null;
-
-  if (eventoId) {
-    await supabase
-      .from("webhook_eventos_lustro")
-      .update({ processado: true, lead_id: leadId, erro: aviso })
-      .eq("id", eventoId);
-  }
 
   return {
     lead_id: leadId,

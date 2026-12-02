@@ -32,6 +32,9 @@ export type LeadExtraido = {
   /** resposta crua da disposicao, do jeito que a funcao do banco espera */
   disposicao_bruta: string | null;
   respostas: Record<string, string>;
+  servico: string | null;
+  veiculo: string | null;
+  observacoes: string | null;
   utm_source: string | null;
   utm_medium: string | null;
   utm_campaign: string | null;
@@ -74,6 +77,9 @@ function texto(valor: unknown): string | null {
       const numero = texto(o.phone) ?? "";
       return `${pais} ${numero}`.trim() || null;
     }
+    for (const chave of ["value", "text", "label", "answer", "response"]) {
+      if (chave in o) return texto(o[chave]);
+    }
     return JSON.stringify(o);
   }
 
@@ -81,29 +87,31 @@ function texto(valor: unknown): string | null {
 }
 
 /** Junta as perguntas do payload num mapa pergunta -> resposta em texto. */
-function coletarRespostas(respondent: Obj): Record<string, string> {
+function coletarRespostas(raiz: unknown): Record<string, string> {
   const saida: Record<string, string> = {};
-
-  const brutas = respondent.raw_answers;
-  if (Array.isArray(brutas)) {
-    for (const item of brutas) {
-      const o = obj(item);
-      if (!o) continue;
-      const pergunta = texto(obj(o.question)?.question_title);
-      const resposta = texto(o.answer);
-      if (pergunta && resposta) saida[pergunta] = resposta;
+  function visitar(valor: unknown, respostas = false, nivel = 0) {
+    if (nivel > 16) return;
+    if (Array.isArray(valor)) {
+      valor.forEach((item) => visitar(item, respostas, nivel + 1));
+      return;
+    }
+    const o = obj(valor);
+    if (!o) return;
+    const perguntaObj = obj(o.question);
+    const pergunta = texto(perguntaObj?.question_title ?? perguntaObj?.title ?? perguntaObj?.label
+      ?? o.question_title ?? o.title ?? o.label ?? (typeof o.question === "string" ? o.question : null));
+    const resposta = texto(o.answer ?? o.value ?? o.response);
+    if (pergunta && resposta) saida[pergunta] = resposta;
+    for (const [chave, item] of Object.entries(o)) {
+      const recipiente = /^(answers|raw_answers|responses|respostas|fields)$/i.test(chave);
+      if (!recipiente && (respostas || campoDaPergunta(chave)) && !["question", "answer", "value", "response", "label", "title", "question_title"].includes(chave)) {
+        const v = texto(item);
+        if (v && !saida[chave]) saida[chave] = v;
+      }
+      if (item && typeof item === "object") visitar(item, recipiente, nivel + 1);
     }
   }
-
-  // answers tambem serve, e cobre o caso de raw_answers vir vazio
-  const simples = obj(respondent.answers);
-  if (simples) {
-    for (const [pergunta, resposta] of Object.entries(simples)) {
-      const v = texto(resposta);
-      if (v && !saida[pergunta]) saida[pergunta] = v;
-    }
-  }
-
+  visitar(raiz);
   return saida;
 }
 
@@ -126,7 +134,7 @@ export function extrairLead(corpo: unknown): LeadExtraido {
   const formulario = obj(raiz.form) ?? {};
   const utms = obj(respondent.respondent_utms) ?? {};
 
-  const respostas = coletarRespostas(respondent);
+  const respostas = coletarRespostas(corpo);
 
   const campos: Partial<Record<CampoRespondi, string>> = {};
   const naoMapeadas: string[] = [];
@@ -155,6 +163,11 @@ export function extrairLead(corpo: unknown): LeadExtraido {
     disposicao: normalizarDisposicao(campos.disposicao ?? null),
     disposicao_bruta: campos.disposicao ?? null,
     respostas,
+    servico: campos.servico ?? null,
+    veiculo: campos.veiculo ?? null,
+    observacoes: Object.entries(respostas)
+      .filter(([pergunta]) => !["nome", "telefone"].includes(campoDaPergunta(pergunta) ?? ""))
+      .map(([pergunta, resposta]) => `${pergunta}: ${resposta}`).join("\n") || null,
     utm_source: texto(utms.utm_source),
     utm_medium: texto(utms.utm_medium),
     utm_campaign: texto(utms.utm_campaign),
@@ -164,7 +177,7 @@ export function extrairLead(corpo: unknown): LeadExtraido {
     campaign_name: texto(utms.campaign_name),
     adset_name: texto(utms.adset_name),
     ad_name: texto(utms.ad_name),
-    origem: "Respondi",
+    origem: "Formulário Respondi",
     origem_texto: texto(formulario.form_name),
     recebido_em: dataRespondi(respondent.date),
     nao_mapeadas: naoMapeadas,

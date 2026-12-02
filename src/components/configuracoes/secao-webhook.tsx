@@ -10,6 +10,7 @@ import type { Tables } from "@/types/database";
 import { Botao } from "@/components/ui/botao";
 import { Vazio } from "@/components/ui/vazio";
 import { cn } from "@/lib/utils";
+import { limparPayload } from "@/lib/webhook/receber";
 
 type Evento = Tables<"webhook_eventos_lustro">;
 
@@ -56,19 +57,12 @@ export function SecaoWebhook({ eventosIniciais }: { eventosIniciais: Evento[] })
         </Botao>
       </div>
 
-      <p className="mb-4 max-w-2xl text-[13px] leading-relaxed text-muted">
-        Os últimos {LIMITE} disparos recebidos, do mais recente para o mais
-        antigo, com o corpo cru como chegou. Nesta etapa a rota só captura, não
-        cria lead nem pontua. É por aqui que se descobre o formato real do
-        Respondi antes de fechar o mapeamento.
-      </p>
-
       <LinhaEndpoint />
 
       {eventos.length === 0 ? (
         <Vazio
           titulo="Nenhum disparo recebido ainda"
-          frase="Cadastre a URL acima no Respondi, com o token no header x-webhook-token ou na query, e envie um teste. O primeiro disparo aparece aqui depois de Atualizar."
+          frase="Histórico de entregas vazio."
         />
       ) : (
         <ol className="space-y-3">
@@ -83,10 +77,7 @@ export function SecaoWebhook({ eventosIniciais }: { eventosIniciais: Evento[] })
 
 function LinhaEndpoint() {
   const [copiado, setCopiado] = useState(false);
-  const url =
-    typeof window === "undefined"
-      ? "/api/public/webhook/respondi"
-      : `${window.location.origin}/api/public/webhook/respondi`;
+  const url = "https://crmgrupogg.lovable.app/api/public/webhook/respondi";
 
   return (
     <div className="mb-4 flex items-center gap-2 rounded-[8px] border border-line bg-bg-soft px-3 py-2.5">
@@ -111,7 +102,9 @@ function CartaoEvento({
 }) {
   const [copiado, setCopiado] = useState(false);
   const [reprocessando, setReprocessando] = useState(false);
-  const json = JSON.stringify(evento.payload, null, 2);
+  let json: string;
+  try { json = JSON.stringify(limparPayload(evento.payload), null, 2); }
+  catch { json = JSON.stringify({ aviso: "Estrutura indisponível para visualização." }); }
 
   async function reprocessar() {
     setReprocessando(true);
@@ -135,7 +128,7 @@ function CartaoEvento({
         });
       } else {
         toast.success(
-          `${primeiro.criado ? "Lead criado" : "Lead atualizado"}: ${primeiro.nome}`,
+          `${primeiro.criado ? "Lead criado" : "Lead já registrado"}: ${primeiro.nome}`,
           {
             description: `${primeiro.pontuacao} pontos, categoria ${primeiro.categoria}.`,
           },
@@ -183,7 +176,7 @@ function CartaoEvento({
         ) : null}
 
         <span className="ml-auto flex items-center gap-1.5">
-          <button
+          <Botao
             type="button"
             onClick={reprocessar}
             disabled={reprocessando}
@@ -196,7 +189,7 @@ function CartaoEvento({
               : evento.processado
                 ? "reprocessar"
                 : "virar lead"}
-          </button>
+          </Botao>
           <BotaoCopiar
             texto={json}
             copiado={copiado}
@@ -243,7 +236,7 @@ function BotaoCopiar({
   }
 
   return (
-    <button
+    <Botao
       type="button"
       onClick={copiar}
       title={rotulo}
@@ -256,7 +249,7 @@ function BotaoCopiar({
         <Copy className="size-3" />
       )}
       {copiado ? "copiado" : "copiar"}
-    </button>
+    </Botao>
   );
 }
 
