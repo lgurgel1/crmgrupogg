@@ -24,12 +24,19 @@ describe("Transação Respondi", () => {
         ('00000000-0000-4000-8000-000000000003','00000000-0000-4000-8000-000000000002',true,true),
         ('00000000-0000-4000-8000-000000000004','00000000-0000-4000-8000-000000000001',true,true);
       INSERT INTO etapas_lustro VALUES
+        ('00000000-0000-4000-8000-000000000007','00000000-0000-4000-8000-000000000003',1),
         ('00000000-0000-4000-8000-000000000005','00000000-0000-4000-8000-000000000004',9),
         ('00000000-0000-4000-8000-000000000006','00000000-0000-4000-8000-000000000004',1);
     `);
     for (const file of readdirSync("supabase/migrations").sort()) {
       const sql = readFileSync(`supabase/migrations/${file}`, "utf8");
-      if (sql.includes("gg_receber_respondi")) await db.exec(sql);
+      if (sql.includes("gg_segmento_turismo")) {
+        for (const name of ["gg_segmento_turismo", "gg_receber_respondi"]) {
+          const definition = sql.match(new RegExp(`CREATE OR REPLACE FUNCTION public\\.${name}\\([\\s\\S]*?\\$\\$;`, "i"))?.[0];
+          if (!definition) throw new Error(`Função ausente: ${name}`);
+          await db.exec(definition);
+        }
+      } else if (sql.includes("gg_receber_respondi")) await db.exec(sql);
     }
   }, 30000);
   afterAll(async () => { await db.close(); });
@@ -67,5 +74,15 @@ describe("Transação Respondi", () => {
       has_function_privilege('authenticated','gg_receber_respondi(jsonb,uuid)','execute') as authenticated,
       has_function_privilege('service_role','gg_receber_respondi(jsonb,uuid)','execute') as service_role`);
     expect(result.rows[0]).toEqual({anon:false,authenticated:false,service_role:true});
+  });
+  it.each(["Turismo", "Agência de viagens", "Agencia de viagens", "Agências de viagens", "Turismo / agência de viagens"])("envia %s diretamente à VoaTech", async segmento => {
+    const result = await db.query<{lead_id: string}>("select * from gg_receber_respondi($1::jsonb)", [JSON.stringify({ nome: "Fixture local", segmento })]);
+    const row = await db.query<{organizacao_id: string; funil_id: string; etapa_id: string}>("select organizacao_id,funil_id,etapa_id from leads_lustro where id=$1", [result.rows[0]?.lead_id]);
+    expect(row.rows[0]).toEqual({organizacao_id:"00000000-0000-4000-8000-000000000002",funil_id:"00000000-0000-4000-8000-000000000003",etapa_id:"00000000-0000-4000-8000-000000000007"});
+  });
+  it("mantém segmento não turístico na Lustro", async () => {
+    const result = await db.query<{lead_id:string}>("select * from gg_receber_respondi($1::jsonb)", [JSON.stringify({nome:"Fixture local",segmento:"Serviços de tecnologia"})]);
+    const row = await db.query<{organizacao_id:string}>("select organizacao_id from leads_lustro where id=$1", [result.rows[0]?.lead_id]);
+    expect(row.rows[0]?.organizacao_id).toBe("00000000-0000-4000-8000-000000000001");
   });
 });

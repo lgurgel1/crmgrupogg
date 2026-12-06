@@ -19,8 +19,13 @@ export type Database = {
           atualizado_em: string
           briefing: string | null
           cidade: string | null
+          cnpj: string | null
           criado_em: string
+          data_pagamento: string | null
+          duracao_contrato_meses: number | null
+          email: string | null
           empresa: string | null
+          faturamento_mensal: number | null
           fim_contrato: string | null
           id: string
           inicio_contrato: string | null
@@ -34,14 +39,20 @@ export type Database = {
           status: string
           telefone: string | null
           valor_mensal: number | null
+          valor_pago: number | null
         }
         ComputedFields: never
         Insert: {
           atualizado_em?: string
           briefing?: string | null
           cidade?: string | null
+          cnpj?: string | null
           criado_em?: string
+          data_pagamento?: string | null
+          duracao_contrato_meses?: number | null
+          email?: string | null
           empresa?: string | null
+          faturamento_mensal?: number | null
           fim_contrato?: string | null
           id?: string
           inicio_contrato?: string | null
@@ -55,13 +66,19 @@ export type Database = {
           status?: string
           telefone?: string | null
           valor_mensal?: number | null
+          valor_pago?: number | null
         }
         Update: {
           atualizado_em?: string
           briefing?: string | null
           cidade?: string | null
+          cnpj?: string | null
           criado_em?: string
+          data_pagamento?: string | null
+          duracao_contrato_meses?: number | null
+          email?: string | null
           empresa?: string | null
+          faturamento_mensal?: number | null
           fim_contrato?: string | null
           id?: string
           inicio_contrato?: string | null
@@ -75,6 +92,7 @@ export type Database = {
           status?: string
           telefone?: string | null
           valor_mensal?: number | null
+          valor_pago?: number | null
         }
         Relationships: [
           {
@@ -1408,6 +1426,7 @@ export type Database = {
         }[]
       }
       criar_funil_lustro: { Args: { p_nome: string }; Returns: string }
+      gg_cadastrar_cliente: { Args: { p_dados: Json }; Returns: string }
       gg_eh_admin: { Args: { _user?: string }; Returns: boolean }
       gg_eh_membro: { Args: Record<PropertyKey, never>; Returns: boolean }
       gg_no_escopo: { Args: { _org: string }; Returns: boolean }
@@ -1418,6 +1437,7 @@ export type Database = {
           lead_id: string
         }[]
       }
+      gg_segmento_turismo: { Args: { p_segmento: string }; Returns: boolean }
       gg_tem_acesso: { Args: { _org: string }; Returns: boolean }
       passagem_de_bastao_lustro: {
         Args: {

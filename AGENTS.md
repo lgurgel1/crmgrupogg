@@ -38,3 +38,5 @@ use the editor.
 - tsconfig keeps `exactOptionalPropertyTypes`, `noUncheckedIndexedAccess` and `noPropertyAccessFromIndexSignature` off so the imported code compiles unchanged.
 - Multi-company: every main `*_lustro` table has `organizacao_id`; the browser sends the chosen company in the `x-gg-org` header (`@/lib/empresa`), and RLS (`gg_tem_acesso` + `gg_no_escopo`) filters reads while the `gg_definir_org` trigger stamps inserts. Never filter by company only in the client.
 - Financial math (MRR/TCV, receivables, expense totals, rateio) lives only in pure functions in `src/lib/financeiro-gg.ts` with tests in `src/test/financeiro-gg.test.ts`; screens just render their output so the rules stay testable.
+- Manual client registration uses an authenticated server function and the RLS-bound `gg_cadastrar_cliente` transaction to keep client creation and optional lead conversion atomic; reported historical payments are client metadata, not duplicate finance entries.
+- Server-function calls attach the current Supabase bearer through `src/lib/attach-auth.ts` so the existing browser-owned session is validated by server middleware.

@@ -5,6 +5,8 @@ import { dataBr, dinheiro, hoje } from "@/lib/operacao";
 import { Botao } from "@/components/ui/botao";
 import { Campo, Entrada, AreaTexto } from "@/components/ui/campo";
 import { Dialogo } from "@/components/ui/dialogo";
+import { NovoClienteBotao } from "./novo-cliente";
+import { useEmpresas } from "@/lib/empresa";
 import {
   Cabecalho,
   Cards,
@@ -27,6 +29,7 @@ export function Operacional({
 }) {
   const clientes = useTabela("clientes_lustro"),
     tarefas = useTabela("tarefas_lustro");
+  const { lista: empresas } = useEmpresas();
   const [filtro, setFiltro] = useState(""),
     [aberto, setAberto] = useState(false),
     [selecionado, setSelecionado] = useState("");
@@ -52,13 +55,14 @@ export function Operacional({
   return (
     <Estado fontes={[clientes, tarefas]}>
       <Cabecalho
-        titulo={somenteClientes ? "Novos clientes" : "Operacional"}
+        titulo={somenteClientes ? "Clientes" : "Operacional"}
         descricao={
           somenteClientes
-            ? "Clientes recebidos pela passagem de bastão, com contato, briefing e entregas."
+            ? ""
             : "Acompanhe as entregas, os prazos e a execução por cliente."
         }
       >
+        {somenteClientes && <NovoClienteBotao aoSalvar={clientes.recarregar} />}
         {!somenteClientes && (
           <Botao variante="primario" onClick={() => setAberto(true)}>
             Nova tarefa
@@ -90,8 +94,10 @@ export function Operacional({
         <Tabela
           colunas={[
             "Nome / empresa",
+            "Empresa do grupo",
             "Plano",
             "Mensalidade",
+            "Já pago",
             "Início",
             "Fim",
             "Status",
@@ -106,16 +112,18 @@ export function Operacional({
               onClick={() => setSelecionado(c.id)}
             >
               <td>
-                <button
-                  className="text-left hover:text-red"
+                <Botao variante="fantasma"
+                  className="h-auto justify-start whitespace-normal px-0 text-left"
                   onClick={() => setSelecionado(c.id)}
                 >
                   {c.nome}
                   <span className="block text-xs text-muted">{c.empresa}</span>
-                </button>
+                </Botao>
               </td>
+              <td>{empresas.find(e => e.id === c.organizacao_id)?.nome ?? "—"}</td>
               <td>{c.plano}</td>
               <td>{dinheiro(c.valor_mensal || 0)}</td>
+              <td>{c.valor_pago == null ? "—" : dinheiro(c.valor_pago)}</td>
               <td>{dataBr(c.inicio_contrato)}</td>
               <td>{dataBr(c.fim_contrato)}</td>
               <td>{c.status}</td>
@@ -324,10 +332,23 @@ export function Operacional({
               </Campo>
             </div>
             <p className="text-sm text-muted">
+              Empresa do grupo: {empresas.find(e => e.id === atual.organizacao_id)?.nome ?? "—"}<br />
+              Sócio / contato: {atual.nome}<br />
               Telefone: {atual.telefone || "Não informado"}
               <br />
+              E-mail: {atual.email || "Não informado"}<br />
+              CNPJ: {atual.cnpj || "Não informado"}<br />
+              Cidade: {atual.cidade || "Não informado"}<br />
               Instagram: {atual.instagram || "Não informado"}
             </p>
+            <dl className="grid gap-3 text-sm sm:grid-cols-2">
+              <div><dt className="text-muted">Faturamento mensal da empresa</dt><dd>{atual.faturamento_mensal == null ? "Não informado" : dinheiro(atual.faturamento_mensal)}</dd></div>
+              <div><dt className="text-muted">Valor já pago</dt><dd>{atual.valor_pago == null ? "Não informado" : dinheiro(atual.valor_pago)}</dd></div>
+              <div><dt className="text-muted">Data do pagamento</dt><dd>{dataBr(atual.data_pagamento)}</dd></div>
+              <div><dt className="text-muted">Duração do contrato</dt><dd>{atual.duracao_contrato_meses ? `${atual.duracao_contrato_meses} meses` : "Não informada"}</dd></div>
+              <div><dt className="text-muted">Início do contrato</dt><dd>{dataBr(atual.inicio_contrato)}</dd></div>
+              <div><dt className="text-muted">Fim do contrato</dt><dd>{dataBr(atual.fim_contrato)}</dd></div>
+            </dl>
             <Campo rotulo="NPS INFORMADO (0 A 10)">
               <Entrada key={atual.id} type="number" min="0" max="10" step="1" defaultValue={atual.nps ?? ""} disabled={salvando} onBlur={e => {
                 const nps = e.target.value === "" ? null : Number(e.target.value);
