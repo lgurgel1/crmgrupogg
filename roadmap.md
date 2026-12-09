@@ -1,4 +1,9 @@
 # Roadmap Grupo GG
+- [ ] Cadência: cronômetro, andamento e botão Follow up nos cards e na lista
+- [ ] Cadência: painel Executar passo usando exclusivamente as RPCs existentes
+- [ ] Cadência: página Follow Ups com abas, badge, atualização e realtime
+- [ ] Cadência: notificações de novos vencidos com abertura do painel
+- [ ] Cadência: validar Ligar → Não atendeu → mensagem → Feito → Atendeu no lead “Teste” da VoaTech autorizado pelo usuário
 - [x] Pipeline: funil correto por empresa e visão consolidada por chave de etapa
 - [x] Pipeline: etiqueta da empresa, closers compatíveis e cadastro de lead por empresa/funil
 - [x] Pipeline: ocultar testes por padrão e alinhar contador, visão geral e kanban

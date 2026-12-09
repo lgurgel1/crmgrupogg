@@ -8,6 +8,7 @@ import {
   Handshake,
   KanbanSquare,
   LayoutGrid,
+  ListTodo,
   Megaphone,
   Presentation,
   Settings,
@@ -45,6 +46,7 @@ export const NAVEGACAO: GrupoNav[] = [
     secao: "Comercial",
     itens: [
       { href: "/crm", rotulo: "Pipeline", descricao: "leads e funil comercial em kanban", icone: KanbanSquare },
+      { href: "/follow-ups", rotulo: "Follow ups", descricao: "cadência de contatos atrasados, de hoje e próximos", icone: ListTodo },
       { href: "/agenda", rotulo: "Atividades", descricao: "reuniões e calendário semanal por closer", icone: CalendarDays },
       { href: "/metricas", rotulo: "Indicadores", descricao: "performance e custo de aquisição", icone: BarChart3 },
       { href: "/propostas", rotulo: "Propostas", descricao: "crie, envie e acompanhe propostas", icone: FileText },

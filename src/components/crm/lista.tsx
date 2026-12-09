@@ -7,6 +7,7 @@ import type { Closer, Etapa, Faixa, LeadCompleto } from "@/lib/crm/tipos";
 import type { Empresa } from "@/lib/empresa";
 import { QuadradoCategoria } from "@/components/ui/selo";
 import { SeloEmpresa } from "@/components/crm/selo-empresa";
+import { InfoCadencia } from "@/components/crm/info-cadencia";
 import { dataBr, horaBr } from "@/lib/operacao";
 import { cn, formatarMoeda } from "@/lib/utils";
 
@@ -15,6 +16,7 @@ type Chave =
   | "categoria"
   | "faturamento"
   | "etapa"
+  | "cadencia"
   | "closer"
   | "negociacao"
   | "recebido"
@@ -25,6 +27,7 @@ const COLUNAS: { chave: Chave; rotulo: string; direita?: boolean }[] = [
   { chave: "categoria", rotulo: "Categoria" },
   { chave: "faturamento", rotulo: "Faturamento", direita: true },
   { chave: "etapa", rotulo: "Etapa" },
+  { chave: "cadencia", rotulo: "Cadência" },
   { chave: "closer", rotulo: "Closer" },
   { chave: "negociacao", rotulo: "Negociação", direita: true },
   { chave: "recebido", rotulo: "Recebido" },
@@ -75,6 +78,8 @@ export function Lista({
           return l.faturamento_valor ?? -1;
         case "etapa":
           return ordemEtapa.get(l.etapa_id) ?? 999;
+        case "cadencia":
+          return l.proxima_acao_em ? new Date(l.proxima_acao_em).getTime() : 0;
         case "closer":
           return (l.closer_id ? nomeCloser.get(l.closer_id) : "") ?? "";
         case "negociacao":
@@ -104,7 +109,7 @@ export function Lista({
   return (
     <div className="rolagem-fina min-h-0 flex-1 overflow-auto px-6 pb-6">
       <div className="overflow-hidden rounded-[8px] border border-line">
-        <table className="w-full min-w-[920px] text-left text-[12px]">
+        <table className="w-full min-w-[1120px] text-left text-[12px]">
           <thead>
             <tr className="border-b border-line bg-bg-soft">
               {COLUNAS.map((c) => (
@@ -166,6 +171,9 @@ export function Lista({
                   </td>
                   <td className="px-3 py-2.5 text-muted">
                     {nomeEtapa.get(l.etapa_id) ?? "sem etapa"}
+                  </td>
+                  <td className="px-3 py-2.5">
+                    <InfoCadencia lead={l} compacto />
                   </td>
                   <td className="px-3 py-2.5 text-muted">
                     {l.closer_id ? (nomeCloser.get(l.closer_id) ?? "") : (

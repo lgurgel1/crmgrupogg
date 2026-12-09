@@ -15,6 +15,8 @@ export type LeadCompleto = Lead & {
   ligacoes_atendidas: number;
   etiquetas: string[];
   ultima_interacao: string | null;
+  cadencia_total_passos?: number | null;
+  cadencia_passo_titulo?: string | null;
 };
 
 export type BaseFunil = {

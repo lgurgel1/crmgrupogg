@@ -14,6 +14,7 @@ import {
 import type { Etapa, Faixa, LeadCompleto, Regra } from "@/lib/crm/tipos";
 import type { Empresa } from "@/lib/empresa";
 import { SeloEmpresa } from "@/components/crm/selo-empresa";
+import { InfoCadencia } from "@/components/crm/info-cadencia";
 import {
   disposicaoSeAplica,
   pontosDoFaturamento,
@@ -119,6 +120,10 @@ export function Cartao({
 
       <div className="mt-2">
         <SeloEmpresa empresa={empresas.find((empresa) => empresa.id === lead.organizacao_id)} />
+      </div>
+
+      <div className="mt-2 border-y border-line-soft py-2">
+        <InfoCadencia lead={lead} />
       </div>
 
       {/* 2. instagram */}

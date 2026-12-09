@@ -74,6 +74,7 @@ export function TelaFunil({
   const [ocultarTestes, setOcultarTestes] = useState(lerOcultarTestes);
 
   const [abertoId, setAbertoId] = useState<string | null>(params.get("lead"));
+  const agendarPedido = params.get("agendar") === "reuniao" ? params.get("lead") : null;
   const [leadExterno, setLeadExterno] = useState<LeadCompleto | null>(null);
   const [novoAberto, setNovoAberto] = useState(false);
   const [notaId, setNotaId] = useState<string | null>(null);
@@ -460,8 +461,8 @@ export function TelaFunil({
     toast.success("Lead excluído.");
   }
 
-  function agendarPeloCard(leadId: string) {
-    const lead = leads.find((l) => l.id === leadId);
+  const agendarPeloCard = useCallback((leadId: string) => {
+    const lead = leads.find((l) => l.id === leadId) ?? (leadExterno?.id === leadId ? leadExterno : null);
     const destino = base.etapas.find(
       (e) => e.funil_id === lead?.funil_id && e.chave === "reuniao_agendada",
     );
@@ -473,7 +474,17 @@ export function TelaFunil({
       chave: "reuniao_agendada",
       jaMoveu: false,
     });
-  }
+  }, [leads, leadExterno, base.etapas]);
+
+  useEffect(() => {
+    if (!agendarPedido || carregando) return;
+    if (!leads.some((lead) => lead.id === agendarPedido) && leadExterno?.id !== agendarPedido) return;
+    agendarPeloCard(agendarPedido);
+    const query = new URLSearchParams(params.toString());
+    query.delete("agendar");
+    const texto = query.toString();
+    router.replace(`/crm${texto ? `?${texto}` : ""}`, { scroll: false });
+  }, [agendarPedido, carregando, leads, leadExterno, agendarPeloCard, params, router]);
 
   // ---------------- filtros ----------------
 

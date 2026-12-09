@@ -13,10 +13,12 @@ export function BarraLateral({
   recolhida,
   aoAlternar,
   empresas,
+  vencidos,
 }: {
   recolhida: boolean;
   aoAlternar: () => void;
   empresas: Empresa[];
+  vencidos: number;
 }) {
   const pathname = usePathname();
   const ativo = itemAtivo(pathname);
@@ -88,6 +90,17 @@ export function BarraLateral({
                     style={estaAtivo ? { color: "var(--red)" } : undefined}
                   />
                   {recolhida ? null : <span className="truncate max-md:hidden">{item.rotulo}</span>}
+                  {item.href === "/follow-ups" && vencidos > 0 ? (
+                    <span
+                      aria-label={`${vencidos} follow ups atrasados`}
+                      className={cn(
+                        "num rounded-full bg-red/15 px-1.5 py-0.5 text-[10px] font-bold text-red",
+                        recolhida ? "absolute top-0 right-0" : "ml-auto max-md:absolute max-md:top-0 max-md:right-0",
+                      )}
+                    >
+                      {vencidos}
+                    </span>
+                  ) : null}
                 </Link>
               );
             })}

@@ -16,6 +16,7 @@ import { Route as AppAgendaRouteImport } from './routes/_app/agenda'
 import { Route as AppAssistenteRouteImport } from './routes/_app/assistente'
 import { Route as AppConfiguracoesRouteImport } from './routes/_app/configuracoes'
 import { Route as AppCrmRouteImport } from './routes/_app/crm'
+import { Route as AppFollowUpsRouteImport } from './routes/_app/follow-ups'
 import { Route as AppMarketingRouteImport } from './routes/_app/marketing'
 import { Route as AppMetricasRouteImport } from './routes/_app/metricas'
 import { Route as AppFinanceiroIndexRouteImport } from './routes/_app/financeiro.index'
@@ -65,6 +66,11 @@ const AppConfiguracoesRoute = AppConfiguracoesRouteImport.update({
 const AppCrmRoute = AppCrmRouteImport.update({
   id: '/crm',
   path: '/crm',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppFollowUpsRoute = AppFollowUpsRouteImport.update({
+  id: '/follow-ups',
+  path: '/follow-ups',
   getParentRoute: () => AppRoute,
 } as any)
 const AppMarketingRoute = AppMarketingRouteImport.update({
@@ -158,6 +164,7 @@ export interface FileRoutesByFullPath {
   '/assistente': typeof AppAssistenteRoute
   '/configuracoes': typeof AppConfiguracoesRoute
   '/crm': typeof AppCrmRoute
+  '/follow-ups': typeof AppFollowUpsRoute
   '/marketing': typeof AppMarketingRoute
   '/metricas': typeof AppMetricasRoute
   '/financeiro/despesas': typeof AppFinanceiroDespesasRoute
@@ -181,6 +188,7 @@ export interface FileRoutesByTo {
   '/assistente': typeof AppAssistenteRoute
   '/configuracoes': typeof AppConfiguracoesRoute
   '/crm': typeof AppCrmRoute
+  '/follow-ups': typeof AppFollowUpsRoute
   '/marketing': typeof AppMarketingRoute
   '/metricas': typeof AppMetricasRoute
   '/': typeof AppIndexRoute
@@ -207,6 +215,7 @@ export interface FileRoutesById {
   '/_app/assistente': typeof AppAssistenteRoute
   '/_app/configuracoes': typeof AppConfiguracoesRoute
   '/_app/crm': typeof AppCrmRoute
+  '/_app/follow-ups': typeof AppFollowUpsRoute
   '/_app/marketing': typeof AppMarketingRoute
   '/_app/metricas': typeof AppMetricasRoute
   '/_app/': typeof AppIndexRoute
@@ -234,6 +243,7 @@ export interface FileRouteTypes {
     | '/assistente'
     | '/configuracoes'
     | '/crm'
+    | '/follow-ups'
     | '/marketing'
     | '/metricas'
     | '/financeiro/despesas'
@@ -257,6 +267,7 @@ export interface FileRouteTypes {
     | '/assistente'
     | '/configuracoes'
     | '/crm'
+    | '/follow-ups'
     | '/marketing'
     | '/metricas'
     | '/'
@@ -282,6 +293,7 @@ export interface FileRouteTypes {
     | '/_app/assistente'
     | '/_app/configuracoes'
     | '/_app/crm'
+    | '/_app/follow-ups'
     | '/_app/marketing'
     | '/_app/metricas'
     | '/_app/'
@@ -357,6 +369,13 @@ declare module '@tanstack/react-router' {
       path: '/crm'
       fullPath: '/crm'
       preLoaderRoute: typeof AppCrmRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/follow-ups': {
+      id: '/_app/follow-ups'
+      path: '/follow-ups'
+      fullPath: '/follow-ups'
+      preLoaderRoute: typeof AppFollowUpsRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/marketing': {
@@ -479,6 +498,7 @@ interface AppRouteChildren {
   AppAssistenteRoute: typeof AppAssistenteRoute
   AppConfiguracoesRoute: typeof AppConfiguracoesRoute
   AppCrmRoute: typeof AppCrmRoute
+  AppFollowUpsRoute: typeof AppFollowUpsRoute
   AppMarketingRoute: typeof AppMarketingRoute
   AppMetricasRoute: typeof AppMetricasRoute
   AppIndexRoute: typeof AppIndexRoute
@@ -501,6 +521,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppAssistenteRoute: AppAssistenteRoute,
   AppConfiguracoesRoute: AppConfiguracoesRoute,
   AppCrmRoute: AppCrmRoute,
+  AppFollowUpsRoute: AppFollowUpsRoute,
   AppMarketingRoute: AppMarketingRoute,
   AppMetricasRoute: AppMetricasRoute,
   AppIndexRoute: AppIndexRoute,
