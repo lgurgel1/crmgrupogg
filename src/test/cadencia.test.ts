@@ -46,6 +46,7 @@ describe("cadência de follow up", () => {
     const passo = lerPassoCadencia({ passo: 1, total_passos: 9, titulo: "1ª ação", canal: "whatsapp", mensagem: "Olá, [NOME]", tem_passo: true });
     expect(passo.total_passos).toBe(9);
     expect(trechosEntreColchetes(passo.mensagem)).toEqual(["Olá, ", "[NOME]"]);
+    expect(lerPassoCadencia(null).tem_passo).toBe(false);
   });
 
   it("calcula amanhã às 8h em Fortaleza", () => {

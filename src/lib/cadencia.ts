@@ -60,7 +60,7 @@ export function lerPassoCadencia(valor: unknown): PassoCadencia {
     instagram: texto(o.instagram),
     proxima_acao_em: texto(o.proxima_acao_em),
     cadencia_status: texto(o.cadencia_status),
-    tem_passo: o.tem_passo !== false && !o.concluida,
+    tem_passo: o.tem_passo === true || (o.tem_passo === undefined && "titulo" in o && o.concluida !== true),
     concluida: o.concluida === true,
   };
 }
