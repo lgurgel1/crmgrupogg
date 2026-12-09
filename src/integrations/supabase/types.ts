@@ -62,13 +62,6 @@ export type Database = {
             foreignKeyName: "cadencia_eventos_lustro_lead_id_fkey"
             columns: ["lead_id"]
             isOneToOne: false
-            referencedRelation: "vw_cadencia_fila"
-            referencedColumns: ["lead_id"]
-          },
-          {
-            foreignKeyName: "cadencia_eventos_lustro_lead_id_fkey"
-            columns: ["lead_id"]
-            isOneToOne: false
             referencedRelation: "vw_metricas_leads"
             referencedColumns: ["lead_id"]
           },
@@ -268,13 +261,6 @@ export type Database = {
             foreignKeyName: "clientes_lustro_lead_id_fkey"
             columns: ["lead_id"]
             isOneToOne: false
-            referencedRelation: "vw_cadencia_fila"
-            referencedColumns: ["lead_id"]
-          },
-          {
-            foreignKeyName: "clientes_lustro_lead_id_fkey"
-            columns: ["lead_id"]
-            isOneToOne: false
             referencedRelation: "vw_metricas_leads"
             referencedColumns: ["lead_id"]
           },
@@ -467,13 +453,6 @@ export type Database = {
             foreignKeyName: "financeiro_lustro_lead_id_fkey"
             columns: ["lead_id"]
             isOneToOne: false
-            referencedRelation: "vw_cadencia_fila"
-            referencedColumns: ["lead_id"]
-          },
-          {
-            foreignKeyName: "financeiro_lustro_lead_id_fkey"
-            columns: ["lead_id"]
-            isOneToOne: false
             referencedRelation: "vw_metricas_leads"
             referencedColumns: ["lead_id"]
           },
@@ -610,13 +589,6 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "leads_lustro"
             referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "gg_contratos_lead_id_fkey"
-            columns: ["lead_id"]
-            isOneToOne: false
-            referencedRelation: "vw_cadencia_fila"
-            referencedColumns: ["lead_id"]
           },
           {
             foreignKeyName: "gg_contratos_lead_id_fkey"
@@ -951,13 +923,6 @@ export type Database = {
             foreignKeyName: "interacoes_lustro_lead_id_fkey"
             columns: ["lead_id"]
             isOneToOne: false
-            referencedRelation: "vw_cadencia_fila"
-            referencedColumns: ["lead_id"]
-          },
-          {
-            foreignKeyName: "interacoes_lustro_lead_id_fkey"
-            columns: ["lead_id"]
-            isOneToOne: false
             referencedRelation: "vw_metricas_leads"
             referencedColumns: ["lead_id"]
           },
@@ -1035,13 +1000,6 @@ export type Database = {
             foreignKeyName: "lead_etiquetas_lustro_lead_id_fkey"
             columns: ["lead_id"]
             isOneToOne: false
-            referencedRelation: "vw_cadencia_fila"
-            referencedColumns: ["lead_id"]
-          },
-          {
-            foreignKeyName: "lead_etiquetas_lustro_lead_id_fkey"
-            columns: ["lead_id"]
-            isOneToOne: false
             referencedRelation: "vw_metricas_leads"
             referencedColumns: ["lead_id"]
           },
@@ -1088,6 +1046,7 @@ export type Database = {
           qualificado: boolean
           recebido_em: string
           respostas: NonNullable<Json>
+          retorno_nota: string | null
           reuniao_em: string | null
           segmento: string | null
           telefone: string | null
@@ -1140,6 +1099,7 @@ export type Database = {
           qualificado?: boolean
           recebido_em?: string
           respostas?: NonNullable<Json>
+          retorno_nota?: string | null
           reuniao_em?: string | null
           segmento?: string | null
           telefone?: string | null
@@ -1191,6 +1151,7 @@ export type Database = {
           qualificado?: boolean
           recebido_em?: string
           respostas?: NonNullable<Json>
+          retorno_nota?: string | null
           reuniao_em?: string | null
           segmento?: string | null
           telefone?: string | null
@@ -1283,13 +1244,6 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "leads_lustro"
             referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "ligacoes_lustro_lead_id_fkey"
-            columns: ["lead_id"]
-            isOneToOne: false
-            referencedRelation: "vw_cadencia_fila"
-            referencedColumns: ["lead_id"]
           },
           {
             foreignKeyName: "ligacoes_lustro_lead_id_fkey"
@@ -1447,13 +1401,6 @@ export type Database = {
             foreignKeyName: "propostas_lustro_lead_id_fkey"
             columns: ["lead_id"]
             isOneToOne: false
-            referencedRelation: "vw_cadencia_fila"
-            referencedColumns: ["lead_id"]
-          },
-          {
-            foreignKeyName: "propostas_lustro_lead_id_fkey"
-            columns: ["lead_id"]
-            isOneToOne: false
             referencedRelation: "vw_metricas_leads"
             referencedColumns: ["lead_id"]
           },
@@ -1470,6 +1417,7 @@ export type Database = {
         Row: {
           atualizado_em: string
           closer_id: string | null
+          confirmada_em: string | null
           criado_em: string
           fim: string
           id: string
@@ -1485,6 +1433,7 @@ export type Database = {
         Insert: {
           atualizado_em?: string
           closer_id?: string | null
+          confirmada_em?: string | null
           criado_em?: string
           fim: string
           id?: string
@@ -1499,6 +1448,7 @@ export type Database = {
         Update: {
           atualizado_em?: string
           closer_id?: string | null
+          confirmada_em?: string | null
           criado_em?: string
           fim?: string
           id?: string
@@ -1524,13 +1474,6 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "leads_lustro"
             referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "reunioes_lustro_lead_id_fkey"
-            columns: ["lead_id"]
-            isOneToOne: false
-            referencedRelation: "vw_cadencia_fila"
-            referencedColumns: ["lead_id"]
           },
           {
             foreignKeyName: "reunioes_lustro_lead_id_fkey"
@@ -1700,13 +1643,6 @@ export type Database = {
             foreignKeyName: "webhook_eventos_lustro_lead_id_fkey"
             columns: ["lead_id"]
             isOneToOne: false
-            referencedRelation: "vw_cadencia_fila"
-            referencedColumns: ["lead_id"]
-          },
-          {
-            foreignKeyName: "webhook_eventos_lustro_lead_id_fkey"
-            columns: ["lead_id"]
-            isOneToOne: false
             referencedRelation: "vw_metricas_leads"
             referencedColumns: ["lead_id"]
           },
@@ -1736,50 +1672,50 @@ export type Database = {
           primeira_ligacao_em: string | null
           proxima_acao_em: string | null
           recebido_em: string | null
+          retorno_nota: string | null
+          reuniao_id: string | null
+          reuniao_inicio: string | null
           segmento: string | null
           telefone: string | null
+          tipo_acao: string | null
           total_passos: number | null
           vencido: boolean | null
           whatsapp: string | null
         }
         ComputedFields: never
-        Relationships: [
-          {
-            foreignKeyName: "leads_lustro_cadencia_id_fkey"
-            columns: ["cadencia_id"]
-            isOneToOne: false
-            referencedRelation: "cadencias_lustro"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "leads_lustro_closer_id_fkey"
-            columns: ["closer_id"]
-            isOneToOne: false
-            referencedRelation: "closers_lustro"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "leads_lustro_etapa_id_fkey"
-            columns: ["etapa_id"]
-            isOneToOne: false
-            referencedRelation: "etapas_lustro"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "leads_lustro_funil_id_fkey"
-            columns: ["funil_id"]
-            isOneToOne: false
-            referencedRelation: "funis_lustro"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "leads_lustro_organizacao_id_fkey"
-            columns: ["organizacao_id"]
-            isOneToOne: false
-            referencedRelation: "gg_organizacoes"
-            referencedColumns: ["id"]
-          },
-        ]
+        Relationships: []
+      }
+      vw_cadencia_fila_base: {
+        Row: {
+          cadencia_id: string | null
+          cadencia_passo: number | null
+          canal: string | null
+          categoria: string | null
+          closer_id: string | null
+          empresa: string | null
+          etapa_id: string | null
+          exige_ligacao: boolean | null
+          funil_id: string | null
+          instagram: string | null
+          lead_id: string | null
+          nome: string | null
+          organizacao_id: string | null
+          passo_dia: number | null
+          passo_titulo: string | null
+          primeira_ligacao_em: string | null
+          proxima_acao_em: string | null
+          recebido_em: string | null
+          retorno_nota: string | null
+          reuniao_id: string | null
+          reuniao_inicio: string | null
+          segmento: string | null
+          telefone: string | null
+          tipo_acao: string | null
+          total_passos: number | null
+          whatsapp: string | null
+        }
+        ComputedFields: never
+        Relationships: []
       }
       vw_metricas_leads: {
         Row: {
@@ -1860,6 +1796,10 @@ export type Database = {
         Args: { p_lead_id: string; p_minutos: number }
         Returns: string
       }
+      cadencia_agendar_retorno: {
+        Args: { p_lead_id: string; p_nota?: string; p_quando: string }
+        Returns: Json
+      }
       cadencia_calcular_horario: {
         Args: {
           p_base: string
@@ -1913,6 +1853,7 @@ export type Database = {
           qualificado: boolean
           recebido_em: string
           respostas: NonNullable<Json>
+          retorno_nota: string | null
           reuniao_em: string | null
           segmento: string | null
           telefone: string | null
@@ -1932,6 +1873,10 @@ export type Database = {
         }
       }
       cadencia_concluir_passo: { Args: { p_lead_id: string }; Returns: Json }
+      cadencia_finalizar_acompanhamento: {
+        Args: { p_lead_id: string }
+        Returns: undefined
+      }
       cadencia_iniciar: {
         Args: { p_cadencia_id?: string; p_lead_id: string }
         Returns: Json
@@ -1952,6 +1897,14 @@ export type Database = {
         Returns: undefined
       }
       cadencia_passo_atual: { Args: { p_lead_id: string }; Returns: Json }
+      cadencia_passo_inicial: {
+        Args: {
+          p_cadencia_id: string
+          p_primeira_ligacao: string
+          p_recebido: string
+        }
+        Returns: number
+      }
       cadencia_pausar: { Args: { p_lead_id: string }; Returns: undefined }
       cadencia_registrar_ligacao: {
         Args: { p_atendeu: boolean; p_descricao?: string; p_lead_id: string }
@@ -1980,6 +1933,10 @@ export type Database = {
           qualificado: boolean
         }[]
       }
+      confirmar_reuniao_lustro: {
+        Args: { p_reuniao_id: string }
+        Returns: undefined
+      }
       criar_funil_lustro: { Args: { p_nome: string }; Returns: string }
       gg_cadastrar_cliente: { Args: { p_dados: Json }; Returns: string }
       gg_eh_admin: { Args: { _user?: string }; Returns: boolean }
@@ -1996,6 +1953,24 @@ export type Database = {
       gg_segmento_turismo: { Args: { p_segmento: string }; Returns: boolean }
       gg_telefone_whatsapp: { Args: { p_telefone: string }; Returns: string }
       gg_tem_acesso: { Args: { _org: string }; Returns: boolean }
+      mover_lead_etapa: {
+        Args: {
+          p_etapa_chave: string
+          p_lead_id: string
+          p_motivo?: string
+          p_proximo_contato?: string
+        }
+        Returns: Json
+      }
+      mover_leads_etapa: {
+        Args: {
+          p_etapa_chave: string
+          p_lead_ids: string[]
+          p_motivo?: string
+          p_proximo_contato?: string
+        }
+        Returns: number
+      }
       passagem_de_bastao_lustro: {
         Args: {
           p_briefing: string
