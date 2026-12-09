@@ -14,6 +14,7 @@ import {
   type DragStartEvent,
 } from "@dnd-kit/core";
 import type { Etapa, Faixa, LeadCompleto, Regra } from "@/lib/crm/tipos";
+import type { Empresa } from "@/lib/empresa";
 import { Coluna } from "@/components/crm/coluna";
 import { CartaoFantasma } from "@/components/crm/cartao-fantasma";
 
@@ -22,6 +23,8 @@ type Colunas = Record<string, string[]>;
 export function Quadro({
   etapas,
   leads,
+  colunaPorEtapa,
+  empresas,
   faixas,
   regras,
   aoMover,
@@ -32,6 +35,8 @@ export function Quadro({
 }: {
   etapas: Etapa[];
   leads: LeadCompleto[];
+  colunaPorEtapa: Record<string, string>;
+  empresas: Empresa[];
   faixas: Faixa[];
   regras: Regra[];
   aoMover: (leadId: string, etapaDestino: string) => void;
@@ -46,10 +51,11 @@ export function Quadro({
     const mapa: Colunas = {};
     for (const etapa of etapas) mapa[etapa.id] = [];
     for (const lead of leads) {
-      if (mapa[lead.etapa_id]) mapa[lead.etapa_id].push(lead.id);
+      const coluna = colunaPorEtapa[lead.etapa_id] ?? lead.etapa_id;
+      if (mapa[coluna]) mapa[coluna].push(lead.id);
     }
     return mapa;
-  }, [etapas, leads]);
+  }, [etapas, leads, colunaPorEtapa]);
 
   const [rascunho, setRascunho] = useState<Colunas | null>(null);
   const [arrastando, setArrastando] = useState<string | null>(null);
@@ -109,7 +115,10 @@ export function Quadro({
     }
 
     const destino = containerDe(String(over.id), mapa);
-    const original = porId.get(leadId)?.etapa_id;
+    const etapaOriginal = porId.get(leadId)?.etapa_id;
+    const original = etapaOriginal
+      ? (colunaPorEtapa[etapaOriginal] ?? etapaOriginal)
+      : undefined;
 
     if (!destino || !original) {
       setRascunho(null);
@@ -145,6 +154,7 @@ export function Quadro({
           <Coluna
             key={etapa.id}
             etapa={etapa}
+            empresas={empresas}
             faixas={faixas}
             regras={regras}
             leads={(colunas[etapa.id] ?? [])
@@ -160,7 +170,7 @@ export function Quadro({
 
       <DragOverlay dropAnimation={{ duration: 180, easing: "ease-out" }}>
         {leadArrastado ? (
-          <CartaoFantasma lead={leadArrastado} faixas={faixas} />
+          <CartaoFantasma lead={leadArrastado} faixas={faixas} empresas={empresas} />
         ) : null}
       </DragOverlay>
     </DndContext>

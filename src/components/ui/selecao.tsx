@@ -10,6 +10,8 @@ export type Opcao = {
   rotulo: string;
   /** desenha um ponto na cor informada antes do rotulo */
   cor?: string;
+  /** título opcional que agrupa opções relacionadas */
+  grupo?: string;
 };
 
 /**
@@ -86,9 +88,22 @@ export function Selecao({
 
           {/* acima de oito itens a lista rola dentro do painel */}
           <Select.Viewport className="rolagem-fina max-h-[268px] overflow-y-auto p-1">
-            {opcoes.map((o) => (
-              <Item key={o.valor || VAZIO} opcao={o} tamanho={tamanho} />
-            ))}
+            {[...new Set(opcoes.map((opcao) => opcao.grupo ?? ""))].map((grupo) => {
+              const itens = opcoes.filter((opcao) => (opcao.grupo ?? "") === grupo);
+              const conteudo = itens.map((opcao) => (
+                <Item key={opcao.valor || VAZIO} opcao={opcao} tamanho={tamanho} />
+              ));
+              return grupo ? (
+                <Select.Group key={grupo}>
+                  <Select.Label className="px-2.5 pt-2 pb-1 text-[10px] font-bold tracking-[0.12em] text-dim uppercase">
+                    {grupo}
+                  </Select.Label>
+                  {conteudo}
+                </Select.Group>
+              ) : (
+                <React.Fragment key="sem-grupo">{conteudo}</React.Fragment>
+              );
+            })}
           </Select.Viewport>
 
           <Select.ScrollDownButton className="flex h-5 items-center justify-center text-dim">

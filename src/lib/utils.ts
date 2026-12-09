@@ -39,7 +39,8 @@ export function normalizarTelefone(telefone: string | null | undefined) {
   if (!telefone) return "";
   const digitos = telefone.replace(/\D/g, "");
   if (!digitos) return "";
-  if (digitos.length <= 11) return "55" + digitos;
+  // O sinal + indica DDI explícito: nunca transforme um número internacional em brasileiro.
+  if (digitos.length <= 11 && !telefone.trim().startsWith("+")) return "55" + digitos;
   return digitos;
 }
 

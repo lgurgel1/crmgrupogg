@@ -22,6 +22,13 @@ export const horaBr = (s: string) =>
     hour: "2-digit",
     minute: "2-digit",
   }).format(new Date(s));
+export const dataHoraBr = (s: string, segundos = false) =>
+  `${dataBr(s)}, ${new Intl.DateTimeFormat("pt-BR", {
+    timeZone: "America/Fortaleza",
+    hour: "2-digit",
+    minute: "2-digit",
+    ...(segundos ? { second: "2-digit" } : {}),
+  }).format(new Date(s))}`;
 export function noPeriodo(
   data: string | null,
   inicio: Date | null,

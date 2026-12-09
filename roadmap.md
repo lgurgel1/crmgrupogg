@@ -1,4 +1,10 @@
 # Roadmap Grupo GG
+- [x] Pipeline: funil correto por empresa e visão consolidada por chave de etapa
+- [x] Pipeline: etiqueta da empresa, closers compatíveis e cadastro de lead por empresa/funil
+- [x] Pipeline: ocultar testes por padrão e alinhar contador, visão geral e kanban
+- [x] Respondi: preservar telefones internacionais e payload completo, sem mudar o banco
+- [x] Validar 38 leads VoaTech, 93 Lustro e 131 consolidado com testes visíveis
+- [ ] Pipeline: conferir troca de empresas e arrasto na sessão real (acesso Supabase externo indisponível para o assistente)
 - [x] Fase 1: base multiempresa (empresas, papéis, acesso por empresa no banco, seletor global) e visual Grupo GG
 - [x] Fase 2: financeiro (contratos MRR/TCV, recebíveis, recebimentos, despesas fixas/variáveis com rateio, fluxo de caixa)
 - [ ] Fase 3: comercial (pipeline por empresa, conversão em cliente+contrato, motivos de perda, origens)

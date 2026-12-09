@@ -1,8 +1,6 @@
 
 
 import { useState } from "react";
-import { format } from "date-fns";
-import { ptBR } from "date-fns/locale";
 import { Check, Copy, RefreshCw } from "lucide-react";
 import { toast } from "sonner";
 import { supabaseBrowser } from "@/lib/supabase/client";
@@ -11,6 +9,7 @@ import { Botao } from "@/components/ui/botao";
 import { Vazio } from "@/components/ui/vazio";
 import { cn } from "@/lib/utils";
 import { limparPayload } from "@/lib/webhook/receber";
+import { dataHoraBr } from "@/lib/operacao";
 
 type Evento = Tables<"webhook_eventos_lustro">;
 
@@ -148,9 +147,7 @@ function CartaoEvento({
     <li className="overflow-hidden rounded-[8px] border border-line bg-bg-card">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-line-soft px-4 py-2.5">
         <span className="num text-[12px] font-semibold text-text">
-          {format(new Date(evento.criado_em), "d MMM yyyy, HH:mm:ss", {
-            locale: ptBR,
-          })}
+          {dataHoraBr(evento.criado_em, true)}
         </span>
 
         <span className="rounded-[4px] bg-bg-soft px-1.5 py-0.5 text-[11px] text-muted">

@@ -53,8 +53,9 @@ export function criarRecebedor(deps: Dependencias) {
     for (const parte of partes) { bytes.set(parte, posicao); posicao += parte.byteLength; }
     let corpo: JsonNaoNulo;
     try {
-      const parsed = identificacao.parse(JSON.parse(new TextDecoder().decode(bytes)));
-      corpo = limparPayload(parsed) as JsonNaoNulo;
+      // O processamento recebe o corpo integral, inclusive form.form_name.
+      // A rota limpa somente a cópia exibida no histórico de entregas.
+      corpo = identificacao.parse(JSON.parse(new TextDecoder().decode(bytes))) as JsonNaoNulo;
     } catch {
       return Response.json({ ok: false, erro: "JSON inválido ou estrutura não suportada." }, { status: 400 });
     }

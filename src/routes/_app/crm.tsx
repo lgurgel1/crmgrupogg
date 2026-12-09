@@ -3,6 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { TelaFunil } from "@/components/crm/tela-funil";
 import { Vazio } from "@/components/ui/vazio";
 import type { BaseFunil } from "@/lib/crm/tipos";
+import { useEmpresaId } from "@/lib/empresa";
 
 async function carregarBase(): Promise<BaseFunil | null> {
   const [funis, etapas, closers, faixas, etiquetas, regras] = await Promise.all([
@@ -40,6 +41,9 @@ export const Route = createFileRoute("/_app/crm")({
 
 function PaginaCrm() {
   const base = Route.useLoaderData();
+  const { empresas } = Route.useRouteContext();
+  const empresaId = useEmpresaId();
+  const empresa = empresas.find((item) => item.id === empresaId);
   if (!base) {
     return (
       <div className="px-6 py-6">
@@ -52,5 +56,8 @@ function PaginaCrm() {
       </div>
     );
   }
-  return <TelaFunil base={base} />;
+  if (!empresa) {
+    return <p className="px-6 py-6 text-[13px] text-muted">carregando a empresa</p>;
+  }
+  return <TelaFunil key={empresa.id} base={base} empresa={empresa} empresas={empresas} />;
 }

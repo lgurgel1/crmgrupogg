@@ -12,6 +12,8 @@ import {
   textoEnvelhecimento,
 } from "@/lib/funil";
 import type { Etapa, Faixa, LeadCompleto, Regra } from "@/lib/crm/tipos";
+import type { Empresa } from "@/lib/empresa";
+import { SeloEmpresa } from "@/components/crm/selo-empresa";
 import {
   disposicaoSeAplica,
   pontosDoFaturamento,
@@ -29,6 +31,7 @@ import {
 export function Cartao({
   lead,
   etapa,
+  empresas,
   faixas,
   regras,
   aoAbrir,
@@ -39,6 +42,7 @@ export function Cartao({
 }: {
   lead: LeadCompleto;
   etapa: Etapa | undefined;
+  empresas: Empresa[];
   faixas: Faixa[];
   regras: Regra[];
   aoAbrir: () => void;
@@ -111,6 +115,10 @@ export function Cartao({
         <p className="mt-px text-[13px] leading-tight font-bold break-words">
           {lead.nome}
         </p>
+      </div>
+
+      <div className="mt-2">
+        <SeloEmpresa empresa={empresas.find((empresa) => empresa.id === lead.organizacao_id)} />
       </div>
 
       {/* 2. instagram */}

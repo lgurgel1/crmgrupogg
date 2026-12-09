@@ -3,12 +3,14 @@
 import { useDroppable } from "@dnd-kit/core";
 import { SortableContext, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import type { Etapa, Faixa, LeadCompleto, Regra } from "@/lib/crm/tipos";
+import type { Empresa } from "@/lib/empresa";
 import { Cartao } from "@/components/crm/cartao";
 import { cn, formatarMoeda } from "@/lib/utils";
 
 export function Coluna({
   etapa,
   leads,
+  empresas,
   faixas,
   regras,
   aoAbrir,
@@ -18,6 +20,7 @@ export function Coluna({
 }: {
   etapa: Etapa;
   leads: LeadCompleto[];
+  empresas: Empresa[];
   faixas: Faixa[];
   regras: Regra[];
   aoAbrir: (id: string) => void;
@@ -67,6 +70,7 @@ export function Coluna({
               key={lead.id}
               lead={lead}
               etapa={etapa}
+              empresas={empresas}
               faixas={faixas}
               regras={regras}
               aoAbrir={() => aoAbrir(lead.id)}

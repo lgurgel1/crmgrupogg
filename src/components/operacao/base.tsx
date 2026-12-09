@@ -11,22 +11,21 @@ export type NomeTabela = keyof Database["public"]["Tables"];
 // Paginação explícita: o limite padrão do PostgREST não pode truncar indicadores.
 export async function lerTudo<T extends NomeTabela>(
   tabela: T,
+  ordenarPor: string[] = ["id"],
 ): Promise<Tables<T>[]> {
   const db = supabaseBrowser();
   const linhas: Tables<T>[] = [];
   for (let de = 0; ; de += 1000) {
-    const { data, error } = await db
-      .from(tabela)
-      .select("*")
-      .order("id")
-      .range(de, de + 999);
+    let consulta = db.from(tabela).select("*").range(de, de + 999);
+    for (const coluna of ordenarPor) consulta = consulta.order(coluna);
+    const { data, error } = await consulta;
     if (error) throw error;
     const lote = data as unknown as Tables<T>[];
     linhas.push(...lote);
     if (lote.length < 1000) return linhas;
   }
 }
-export function useTabela<T extends NomeTabela>(tabela: T) {
+export function useTabela<T extends NomeTabela>(tabela: T, ordenarPor?: string[]) {
   const [dados, setDados] = useState<Tables<T>[]>([]);
   const [erro, setErro] = useState("");
   const [carregando, setCarregando] = useState(true);
@@ -34,7 +33,7 @@ export function useTabela<T extends NomeTabela>(tabela: T) {
   const recarregar = useCallback(() => setVersao((v) => v + 1), []);
   useEffect(() => {
     let ativo = true;
-    lerTudo(tabela)
+    lerTudo(tabela, ordenarPor)
       .then((rows) => {
         if (ativo) {
           setDados(rows);
@@ -61,7 +60,7 @@ export function useTabela<T extends NomeTabela>(tabela: T) {
       ativo = false;
       void db.removeChannel(canal);
     };
-  }, [tabela, versao, recarregar]);
+  }, [tabela, versao, recarregar, ordenarPor]);
   return { dados, erro, carregando, recarregar };
 }
 export function erroMensagem(e: unknown) {

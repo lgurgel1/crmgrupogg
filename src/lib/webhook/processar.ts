@@ -67,9 +67,6 @@ export async function processarEvento(
     );
   }
 
-  if (lead.telefone && !/^55\d{10,11}$/.test(lead.telefone)) {
-    throw new Error("Telefone brasileiro inválido.");
-  }
   if ((lead.nome?.length ?? 0) > 500) throw new Error("Nome excede o limite permitido.");
 
   const nota = await pontuar(supabase, lead);

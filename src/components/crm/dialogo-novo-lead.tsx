@@ -1,9 +1,8 @@
-
-
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import { supabaseBrowser } from "@/lib/supabase/client";
-import type { Closer, Etapa, Regra } from "@/lib/crm/tipos";
+import type { Closer, Etapa, Funil, Regra } from "@/lib/crm/tipos";
+import type { Empresa } from "@/lib/empresa";
 import {
   OPCOES_DISPOSICAO,
   disposicaoParaRegra,
@@ -34,6 +33,9 @@ const VAZIO = {
 export function DialogoNovoLead({
   aberto,
   aoFechar,
+  empresa,
+  empresas,
+  funis,
   funilId,
   etapas,
   closers,
@@ -42,38 +44,64 @@ export function DialogoNovoLead({
 }: {
   aberto: boolean;
   aoFechar: () => void;
+  empresa: Empresa;
+  empresas: Empresa[];
+  funis: Funil[];
   funilId: string;
   etapas: Etapa[];
   closers: Closer[];
   regras: Regra[];
   aoCriar: (leadId: string) => void;
 }) {
-  const etapasOrdenadas = useMemo(
-    () => [...etapas].sort((a, b) => a.ordem - b.ordem),
-    [etapas],
-  );
-  const primeiraEtapa = etapasOrdenadas[0];
+  const operacionais = empresas.filter((item) => !item.consolidadora);
+  const funilPara = (empresaId: string) => {
+    if (empresa.consolidadora) {
+      return funis.find(
+        (funil) => funil.organizacao_id === empresaId && funil.padrao,
+      );
+    }
+    return (
+      funis.find(
+        (funil) => funil.id === funilId && funil.organizacao_id === empresaId,
+      ) ?? funis.find((funil) => funil.organizacao_id === empresaId && funil.padrao)
+    );
+  };
 
-  // as faixas vem de scoring_regras_lustro, nunca do codigo, para o texto
-  // gravado bater caractere por caractere com o que a funcao compara
-  const faixasFaturamento = useMemo(() => opcoesFaturamento(regras), [regras]);
+  const empresaInicial = empresa.consolidadora ? "" : empresa.id;
+  const funilInicial = funilPara(empresaInicial);
+  const etapasIniciais = etapas
+    .filter((etapa) => etapa.funil_id === funilInicial?.id)
+    .sort((a, b) => a.ordem - b.ordem);
+  const etapaInicial = empresa.consolidadora
+    ? etapasIniciais.find((etapa) => etapa.chave === "novo")
+    : etapasIniciais[0];
 
-  // o pai troca a key a cada abertura, entao o formulario ja nasce limpo
   const [form, setForm] = useState({ ...VAZIO });
-  const [etapaId, setEtapaId] = useState(() => primeiraEtapa?.id ?? "");
+  const [empresaDestinoId, setEmpresaDestinoId] = useState(empresaInicial);
+  const [etapaId, setEtapaId] = useState(etapaInicial?.id ?? "");
   const [closerId, setCloserId] = useState("");
   const [salvando, setSalvando] = useState(false);
 
-  // o formulario do Respondi so pergunta a disposicao nas duas faixas de
-  // faturamento de baixo. o cadastro manual espelha isso, senao o operador
-  // preenche um campo que a funcao do banco vai ignorar
+  const funilDestino = funilPara(empresaDestinoId);
+  const etapasOrdenadas = useMemo(
+    () =>
+      etapas
+        .filter((etapa) => etapa.funil_id === funilDestino?.id)
+        .sort((a, b) => a.ordem - b.ordem),
+    [etapas, funilDestino?.id],
+  );
+  const closersDaEmpresa = closers.filter(
+    (closer) => closer.organizacao_id === empresaDestinoId,
+  );
+
+  const faixasFaturamento = useMemo(() => opcoesFaturamento(regras), [regras]);
   const aplicaDisposicao = disposicaoSeAplica(
     pontosDoFaturamento(regras, form.faturamento_faixa || null),
   );
 
   function alterar(campo: keyof typeof VAZIO, valor: string) {
-    setForm((f) => {
-      const proximo = { ...f, [campo]: valor };
+    setForm((atual) => {
+      const proximo = { ...atual, [campo]: valor };
       if (campo === "faturamento_faixa") {
         const aplica = disposicaoSeAplica(
           pontosDoFaturamento(regras, valor || null),
@@ -84,24 +112,51 @@ export function DialogoNovoLead({
     });
   }
 
+  function trocarEmpresa(id: string) {
+    const novoFunil = funis.find(
+      (funil) => funil.organizacao_id === id && funil.padrao,
+    );
+    const novaEtapa = etapas.find(
+      (etapa) => etapa.funil_id === novoFunil?.id && etapa.chave === "novo",
+    );
+    setEmpresaDestinoId(id);
+    setEtapaId(novaEtapa?.id ?? "");
+    setCloserId("");
+  }
+
   async function salvar() {
     if (!form.nome.trim()) {
       toast.error("O nome do lead é obrigatório.");
+      return;
+    }
+    if (!empresaDestinoId) {
+      toast.error("Escolha a empresa do grupo.");
+      return;
+    }
+    if (!funilDestino) {
+      toast.error("A empresa escolhida não tem um funil padrão ativo.");
       return;
     }
     if (!etapaId) {
       toast.error("Escolha a etapa de entrada.");
       return;
     }
+    const etapaEscolhida = etapas.find((etapa) => etapa.id === etapaId);
+    if (!etapaEscolhida || etapaEscolhida.funil_id !== funilDestino.id) {
+      toast.error("A etapa não pertence ao funil da empresa escolhida.");
+      return;
+    }
+    if (empresa.consolidadora && etapaEscolhida.chave !== "novo") {
+      toast.error("Na visão do Grupo GG, o lead entra na etapa Novo.");
+      return;
+    }
 
     setSalvando(true);
     const supabase = supabaseBrowser();
-
-    // quem pontua e o banco, aqui e no webhook. o front so pergunta
     const { data: calculo, error: erroCalculo } = await supabase.rpc(
       "calcular_pontuacao_lustro",
       {
-        p_faturamento: (form.faturamento_faixa || null) as string, // o banco aceita null
+        p_faturamento: (form.faturamento_faixa || null) as string,
         p_disposicao: disposicaoParaRegra(form.disposicao) as string,
       },
     );
@@ -115,7 +170,6 @@ export function DialogoNovoLead({
     }
 
     const linha = Array.isArray(calculo) ? calculo[0] : null;
-
     const { data, error } = await supabase
       .from("leads_lustro")
       .insert({
@@ -130,20 +184,18 @@ export function DialogoNovoLead({
         disposicao: form.disposicao,
         observacoes: form.observacoes.trim() || null,
         origem: form.origem.trim() || "Cadastro manual",
-        funil_id: funilId,
+        organizacao_id: empresaDestinoId,
+        funil_id: funilDestino.id,
         etapa_id: etapaId,
         closer_id: closerId || null,
         pontuacao: linha?.pontos ?? 0,
         categoria: linha?.categoria ?? null,
-        // com disposicao nao informada a funcao devolve null,
-        // e a coluna nao aceita nulo
         qualificado: linha?.qualificado === true,
       })
       .select("id")
       .single();
 
     setSalvando(false);
-
     if (error || !data) {
       toast.error("Não foi possível criar o lead.", {
         description: error?.message,
@@ -180,6 +232,20 @@ export function DialogoNovoLead({
     >
       <p className="label-secao mb-3">Identificação</p>
       <div className="grid gap-3 sm:grid-cols-2">
+        {empresa.consolidadora ? (
+          <Campo rotulo="EMPRESA DO GRUPO *" className="sm:col-span-2">
+            <Selecao
+              valor={empresaDestinoId}
+              aoMudar={trocarEmpresa}
+              placeholder="Escolha Lustro ou VoaTech"
+              opcoes={operacionais.map((item) => ({
+                valor: item.id,
+                rotulo: item.nome,
+                cor: item.cor,
+              }))}
+            />
+          </Campo>
+        ) : null}
         <Campo rotulo="NOME" className="sm:col-span-2">
           <Entrada
             value={form.nome}
@@ -209,7 +275,7 @@ export function DialogoNovoLead({
             placeholder="@empresa"
           />
         </Campo>
-        <Campo rotulo="EMPRESA">
+        <Campo rotulo="EMPRESA / NEGÓCIO DO LEAD">
           <Entrada
             value={form.empresa}
             onChange={(e) => alterar("empresa", e.target.value)}
@@ -229,10 +295,7 @@ export function DialogoNovoLead({
             placeholder="Não informado"
             opcoes={[
               { valor: "", rotulo: "Não informado" },
-              ...faixasFaturamento.map((f) => ({
-                valor: f.valor,
-                rotulo: f.rotulo,
-              })),
+              ...faixasFaturamento.map((f) => ({ valor: f.valor, rotulo: f.rotulo })),
             ]}
           />
         </Campo>
@@ -248,10 +311,7 @@ export function DialogoNovoLead({
             valor={form.disposicao}
             aoMudar={(v) => alterar("disposicao", v)}
             desabilitado={!aplicaDisposicao}
-            opcoes={OPCOES_DISPOSICAO.map((o) => ({
-              valor: o.valor,
-              rotulo: o.rotulo,
-            }))}
+            opcoes={OPCOES_DISPOSICAO.map((o) => ({ valor: o.valor, rotulo: o.rotulo }))}
           />
         </Campo>
         <Campo
@@ -269,33 +329,37 @@ export function DialogoNovoLead({
           <Entrada
             value={form.segmento}
             onChange={(e) => alterar("segmento", e.target.value)}
-            placeholder="Estética automotiva, lava rápido, película"
+            placeholder="Estética automotiva, agência de viagens"
           />
         </Campo>
       </div>
 
       <p className="label-secao mt-6 mb-3">Funil</p>
       <div className="grid gap-3 sm:grid-cols-2">
-        <Campo rotulo="ETAPA DE ENTRADA">
+        <Campo
+          rotulo="ETAPA DE ENTRADA"
+          dica={empresa.consolidadora ? "Na visão consolidada, a entrada é sempre em Novo." : undefined}
+        >
           <Selecao
             valor={etapaId}
             aoMudar={setEtapaId}
-            opcoes={etapasOrdenadas.map((e) => ({
-              valor: e.id,
-              rotulo: e.nome,
-            }))}
+            desabilitado={empresa.consolidadora}
+            placeholder="Escolha primeiro a empresa"
+            opcoes={etapasOrdenadas.map((etapa) => ({ valor: etapa.id, rotulo: etapa.nome }))}
           />
         </Campo>
         <Campo rotulo="CLOSER">
           <Selecao
             valor={closerId}
             aoMudar={setCloserId}
+            desabilitado={!empresaDestinoId}
+            placeholder="Escolha primeiro a empresa"
             opcoes={[
               { valor: "", rotulo: "Sem closer" },
-              ...closers.map((c) => ({
-                valor: c.id,
-                rotulo: c.nome,
-                cor: c.cor,
+              ...closersDaEmpresa.map((closer) => ({
+                valor: closer.id,
+                rotulo: closer.nome,
+                cor: closer.cor,
               })),
             ]}
           />

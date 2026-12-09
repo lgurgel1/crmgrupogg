@@ -1,12 +1,13 @@
 
 
 import { useMemo, useState } from "react";
-import { format } from "date-fns";
-import { ptBR } from "date-fns/locale";
 import { ChevronDown, ChevronUp } from "lucide-react";
 import { corDaCategoria } from "@/lib/funil";
 import type { Closer, Etapa, Faixa, LeadCompleto } from "@/lib/crm/tipos";
+import type { Empresa } from "@/lib/empresa";
 import { QuadradoCategoria } from "@/components/ui/selo";
+import { SeloEmpresa } from "@/components/crm/selo-empresa";
+import { dataBr, horaBr } from "@/lib/operacao";
 import { cn, formatarMoeda } from "@/lib/utils";
 
 type Chave =
@@ -33,12 +34,14 @@ const COLUNAS: { chave: Chave; rotulo: string; direita?: boolean }[] = [
 export function Lista({
   leads,
   etapas,
+  empresas,
   closers,
   faixas,
   aoAbrir,
 }: {
   leads: LeadCompleto[];
   etapas: Etapa[];
+  empresas: Empresa[];
   closers: Closer[];
   faixas: Faixa[];
   aoAbrir: (id: string) => void;
@@ -144,6 +147,7 @@ export function Lista({
                 >
                   <td className="px-3 py-2.5">
                     <span className="font-semibold">{l.nome}</span>
+                    <SeloEmpresa empresa={empresas.find((empresa) => empresa.id === l.organizacao_id)} />
                     {l.empresa ? (
                       <span className="block text-[11px] text-dim">{l.empresa}</span>
                     ) : null}
@@ -176,13 +180,11 @@ export function Lista({
                     )}
                   </td>
                   <td className="num px-3 py-2.5 text-muted">
-                    {format(new Date(l.recebido_em), "d MMM yyyy", { locale: ptBR })}
+                    {dataBr(l.recebido_em)}
                   </td>
                   <td className="num px-3 py-2.5 text-muted">
                     {l.ultima_interacao
-                      ? format(new Date(l.ultima_interacao), "d MMM yyyy, HH:mm", {
-                          locale: ptBR,
-                        })
+                      ? `${dataBr(l.ultima_interacao)}, ${horaBr(l.ultima_interacao)}`
                       : "sem interação"}
                   </td>
                 </tr>

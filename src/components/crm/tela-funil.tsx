@@ -11,6 +11,20 @@ import { exigeDado, type ChaveExigente } from "@/lib/funil";
 import { usePeriodo } from "@/lib/usar-periodo";
 import { chaveBusca, normalizarTelefone } from "@/lib/utils";
 import type { BaseFunil, LeadCompleto } from "@/lib/crm/tipos";
+import type { Empresa } from "@/lib/empresa";
+import {
+  TODAS_AS_EMPRESAS,
+  destinoDoLead,
+  escolherFunil,
+  etapasVisiveis,
+  filtrarLeadsBase,
+  funisDaEmpresa,
+  guardarFunil,
+  guardarOcultarTestes,
+  lerFunilSalvo,
+  lerOcultarTestes,
+  mapaColunas,
+} from "@/lib/crm/pipeline";
 import type { TablesUpdate } from "@/types/database";
 import { BarraControles, type Visual } from "@/components/crm/barra-controles";
 import { Quadro } from "@/components/crm/quadro";
@@ -33,13 +47,21 @@ type Transicao = {
   jaMoveu: boolean;
 };
 
-export function TelaFunil({ base }: { base: BaseFunil }) {
+export function TelaFunil({
+  base,
+  empresa,
+  empresas,
+}: {
+  base: BaseFunil;
+  empresa: Empresa;
+  empresas: Empresa[];
+}) {
   const router = useRouter();
   const params = useSearchParams();
   const { periodo } = usePeriodo();
 
-  const [funilId, setFunilId] = useState(
-    () => base.funis.find((f) => f.padrao)?.id ?? base.funis[0]?.id ?? "",
+  const [funilId, setFunilId] = useState(() =>
+    escolherFunil(empresa, base.funis, lerFunilSalvo(empresa.id)),
   );
   const [leads, setLeads] = useState<LeadCompleto[]>([]);
   const [erro, setErro] = useState<string | null>(null);
@@ -49,6 +71,7 @@ export function TelaFunil({ base }: { base: BaseFunil }) {
   const [busca, setBusca] = useState("");
   const [categoria, setCategoria] = useState("");
   const [closerFiltro, setCloserFiltro] = useState("");
+  const [ocultarTestes, setOcultarTestes] = useState(lerOcultarTestes);
 
   const [abertoId, setAbertoId] = useState<string | null>(params.get("lead"));
   const [leadExterno, setLeadExterno] = useState<LeadCompleto | null>(null);
@@ -57,34 +80,85 @@ export function TelaFunil({ base }: { base: BaseFunil }) {
   const [transicao, setTransicao] = useState<Transicao | null>(null);
   const [salvandoTransicao, setSalvandoTransicao] = useState(false);
 
-  const etapas = useMemo(
+  const consolidado = empresa.consolidadora && funilId === TODAS_AS_EMPRESAS;
+  const funisDisponiveis = useMemo(
+    () => funisDaEmpresa(base.funis, empresa),
+    [base.funis, empresa],
+  );
+  const funisSelecionados = useMemo(
     () =>
-      base.etapas
-        .filter((e) => e.funil_id === funilId)
-        .sort((a, b) => a.ordem - b.ordem),
-    [base.etapas, funilId],
+      consolidado
+        ? funisDisponiveis
+        : funisDisponiveis.filter((funil) => funil.id === funilId),
+    [consolidado, funisDisponiveis, funilId],
+  );
+  const listaFunilIds = useMemo(
+    () => funisSelecionados.map((funil) => funil.id).sort(),
+    [funisSelecionados],
+  );
+  const funilIds = useMemo(() => new Set(listaFunilIds), [listaFunilIds]);
+  const etapasSelecionadas = useMemo(
+    () => base.etapas.filter((etapa) => funilIds.has(etapa.funil_id)),
+    [base.etapas, funilIds],
+  );
+  const etapas = useMemo(
+    () => etapasVisiveis(base.etapas, funilIds, consolidado),
+    [base.etapas, funilIds, consolidado],
+  );
+  const colunaPorEtapa = useMemo(
+    () => mapaColunas(etapasSelecionadas, etapas),
+    [etapasSelecionadas, etapas],
   );
 
-  const closersAtivos = useMemo(
-    () => base.closers.filter((c) => c.ativo),
-    [base.closers],
-  );
+  const closersAtivos = useMemo(() => {
+    const organizacaoId = empresa.consolidadora
+      ? funisSelecionados.length === 1
+        ? funisSelecionados[0]?.organizacao_id
+        : null
+      : empresa.id;
+    return base.closers.filter(
+      (closer) =>
+        closer.ativo && (!organizacaoId || closer.organizacao_id === organizacaoId),
+    );
+  }, [base.closers, empresa, funisSelecionados]);
+
+  useEffect(() => {
+    const valido =
+      (consolidado && empresa.consolidadora) ||
+      funisDisponiveis.some((funil) => funil.id === funilId);
+    if (!valido) {
+      setFunilId(escolherFunil(empresa, funisDisponiveis, lerFunilSalvo(empresa.id)));
+    }
+  }, [empresa, funisDisponiveis, funilId, consolidado]);
+
+  function trocarFunil(id: string) {
+    guardarFunil(empresa.id, id);
+    setFunilId(id);
+    setCloserFiltro("");
+  }
+
+  function alternarTestes() {
+    setOcultarTestes((atual) => {
+      guardarOcultarTestes(!atual);
+      return !atual;
+    });
+  }
 
   const inicioMs = periodo.inicio?.getTime() ?? null;
   const fimMs = periodo.fim?.getTime() ?? null;
 
   // a carga e identificada por uma chave. enquanto a chave carregada nao
   // bate com a atual, a tela esta carregando. evita setState no corpo do efeito
-  const chaveCarga = `${funilId}|${inicioMs}|${fimMs}|${tentativa}`;
+  const chaveCarga = `${listaFunilIds.join(",")}|${inicioMs}|${fimMs}|${tentativa}`;
   const [chaveCarregada, setChaveCarregada] = useState<string | null>(null);
-  const carregando = chaveCarregada !== chaveCarga;
+  const carregando = listaFunilIds.length > 0 && chaveCarregada !== chaveCarga;
 
   useEffect(() => {
-    if (!funilId) return;
+    if (listaFunilIds.length === 0) return;
     let ativo = true;
 
     carregarLeads({
-      funilId,
+      funilIds: listaFunilIds,
       inicio: inicioMs ? new Date(inicioMs) : null,
       fim: fimMs ? new Date(fimMs) : null,
     })
@@ -103,7 +177,7 @@ export function TelaFunil({ base }: { base: BaseFunil }) {
     return () => {
       ativo = false;
     };
-  }, [funilId, inicioMs, fimMs, chaveCarga]);
+  }, [listaFunilIds, inicioMs, fimMs, chaveCarga]);
 
   // ---------------- escrita ----------------
 
@@ -174,12 +248,6 @@ export function TelaFunil({ base }: { base: BaseFunil }) {
     setLeadExterno(atual => atual?.id === id ? atualizado : atual);
   }, []);
 
-  const inserirLead = useCallback(async (id: string) => {
-    const novo = await recarregarLead(id);
-    if (!novo) return;
-    setLeads((atuais) => [novo, ...atuais.filter((l) => l.id !== id)]);
-  }, []);
-
   const persistirEtapa = useCallback(
     async (
       leadId: string,
@@ -209,8 +277,10 @@ export function TelaFunil({ base }: { base: BaseFunil }) {
   const moverLead = useCallback(
     (leadId: string, etapaDestino: string) => {
       const lead = leads.find((l) => l.id === leadId);
-      const destino = etapas.find((e) => e.id === etapaDestino);
-      const origem = etapas.find((e) => e.id === lead?.etapa_id);
+      const destino = lead
+        ? destinoDoLead(etapaDestino, lead, base.etapas, consolidado)
+        : undefined;
+      const origem = base.etapas.find((e) => e.id === lead?.etapa_id);
       if (!lead || !destino || !origem || destino.id === origem.id) return;
 
       // movimento para tras e livre e nao apaga dado
@@ -249,7 +319,7 @@ export function TelaFunil({ base }: { base: BaseFunil }) {
       aplicarLocal(leadId, { etapa_id: etapaDestino });
       void persistirEtapa(leadId, etapaDestino, origem.id).catch(() => {});
     },
-    [leads, etapas, aplicarLocal, persistirEtapa],
+    [leads, base.etapas, consolidado, aplicarLocal, persistirEtapa],
   );
 
   function cancelarTransicao() {
@@ -392,7 +462,9 @@ export function TelaFunil({ base }: { base: BaseFunil }) {
 
   function agendarPeloCard(leadId: string) {
     const lead = leads.find((l) => l.id === leadId);
-    const destino = etapas.find((e) => e.chave === "reuniao_agendada");
+    const destino = base.etapas.find(
+      (e) => e.funil_id === lead?.funil_id && e.chave === "reuniao_agendada",
+    );
     if (!lead || !destino) return;
     setTransicao({
       leadId,
@@ -408,8 +480,16 @@ export function TelaFunil({ base }: { base: BaseFunil }) {
   const filtrados = useMemo(() => {
     const termo = chaveBusca(busca);
     const digitos = busca.replace(/\D/g, "");
+    const baseFiltrada = filtrarLeadsBase(leads, {
+      empresaId: empresa.consolidadora ? null : empresa.id,
+      funilIds,
+      inicio: periodo.inicio,
+      fim: periodo.fim,
+      ocultarTestes,
+      etiquetas: base.etiquetas,
+    });
 
-    return leads.filter((l) => {
+    return baseFiltrada.filter((l) => {
       if (categoria === "sem" && l.categoria !== null) return false;
       if (categoria && categoria !== "sem" && l.categoria !== categoria)
         return false;
@@ -435,7 +515,7 @@ export function TelaFunil({ base }: { base: BaseFunil }) {
 
       return casaTexto || casaTelefone;
     });
-  }, [leads, busca, categoria, closerFiltro]);
+  }, [leads, busca, categoria, closerFiltro, empresa, funilIds, periodo, ocultarTestes, base.etiquetas]);
 
   const leadAberto = useMemo(
     () =>
@@ -456,8 +536,27 @@ export function TelaFunil({ base }: { base: BaseFunil }) {
   );
 
   const etapaTransicao = useMemo(
-    () => etapas.find((e) => e.id === transicao?.etapaDestino) ?? null,
-    [etapas, transicao],
+    () => base.etapas.find((e) => e.id === transicao?.etapaDestino) ?? null,
+    [base.etapas, transicao],
+  );
+
+  const closersLeadAberto = useMemo(
+    () =>
+      leadAberto
+        ? base.closers.filter(
+            (closer) => closer.ativo && closer.organizacao_id === leadAberto.organizacao_id,
+          )
+        : closersAtivos,
+    [base.closers, leadAberto, closersAtivos],
+  );
+  const closersLeadTransicao = useMemo(
+    () =>
+      leadTransicao
+        ? base.closers.filter(
+            (closer) => closer.ativo && closer.organizacao_id === leadTransicao.organizacao_id,
+          )
+        : closersAtivos,
+    [base.closers, leadTransicao, closersAtivos],
   );
 
   // ---------------- render ----------------
@@ -465,9 +564,11 @@ export function TelaFunil({ base }: { base: BaseFunil }) {
   return (
     <div className="flex h-full min-h-0 flex-col overflow-hidden">
       <BarraControles
-        funis={base.funis}
+        funis={funisDisponiveis}
         funilId={funilId}
-        aoTrocarFunil={setFunilId}
+        aoTrocarFunil={trocarFunil}
+        empresa={empresa}
+        empresas={empresas}
         visual={visual}
         aoTrocarVisual={setVisual}
         busca={busca}
@@ -478,6 +579,8 @@ export function TelaFunil({ base }: { base: BaseFunil }) {
         closers={closersAtivos}
         closerId={closerFiltro}
         aoFiltrarCloser={setCloserFiltro}
+        ocultarTestes={ocultarTestes}
+        aoAlternarTestes={alternarTestes}
         aoNovoLead={() => setNovoAberto(true)}
         aoExportar={() =>
           baixarCsv(montarCsv(filtrados, base.etapas, base.closers))
@@ -510,11 +613,11 @@ export function TelaFunil({ base }: { base: BaseFunil }) {
             }
           />
         </div>
-      ) : leads.length === 0 ? (
+      ) : filtrados.length === 0 ? (
         <div className="px-6 pb-6">
           <Vazio
-            titulo="Nenhum lead no período"
-            frase="Troque o período no seletor acima, ou cadastre um lead manualmente enquanto o webhook do Respondi não está ligado."
+            titulo="Nenhum lead com estes filtros"
+            frase="Troque o período, mostre os testes ou ajuste os filtros acima. Você também pode cadastrar um lead manualmente."
             acao={
               <Botao
                 variante="primario"
@@ -530,6 +633,8 @@ export function TelaFunil({ base }: { base: BaseFunil }) {
         <Quadro
           etapas={etapas}
           leads={filtrados}
+          colunaPorEtapa={colunaPorEtapa}
+          empresas={empresas}
           faixas={base.faixas}
           regras={base.regras}
           aoMover={moverLead}
@@ -543,7 +648,8 @@ export function TelaFunil({ base }: { base: BaseFunil }) {
       ) : (
         <Lista
           leads={filtrados}
-          etapas={etapas}
+          etapas={base.etapas}
+          empresas={empresas}
           closers={base.closers}
           faixas={base.faixas}
           aoAbrir={setAbertoId}
@@ -554,7 +660,7 @@ export function TelaFunil({ base }: { base: BaseFunil }) {
         key={abertoId ?? "painel-fechado"}
         lead={leadAberto}
         etapas={base.etapas}
-        closers={base.closers}
+        closers={closersLeadAberto}
         faixas={base.faixas}
         etiquetas={base.etiquetas}
         regras={base.regras}
@@ -565,15 +671,18 @@ export function TelaFunil({ base }: { base: BaseFunil }) {
       />
 
       <DialogoNovoLead
-        key={novoAberto ? "novo-aberto" : "novo-fechado"}
+        key={`${empresa.id}-${funilId}-${novoAberto ? "aberto" : "fechado"}`}
         aberto={novoAberto}
         aoFechar={() => setNovoAberto(false)}
+        empresa={empresa}
+        empresas={empresas}
+        funis={funisDisponiveis}
         funilId={funilId}
-        etapas={etapas}
-        closers={closersAtivos}
+        etapas={base.etapas}
+        closers={base.closers.filter((closer) => closer.ativo)}
         regras={base.regras}
-        aoCriar={async (id) => {
-          await inserirLead(id);
+        aoCriar={(id) => {
+          setTentativa((atual) => atual + 1);
           setAbertoId(id);
         }}
       />
@@ -597,7 +706,7 @@ export function TelaFunil({ base }: { base: BaseFunil }) {
         chave={transicao?.chave ?? null}
         lead={leadTransicao}
         etapa={etapaTransicao}
-        closers={closersAtivos}
+        closers={closersLeadTransicao}
         salvando={salvandoTransicao}
         aoConfirmar={confirmarTransicao}
         aoCancelar={cancelarTransicao}

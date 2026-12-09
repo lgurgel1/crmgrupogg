@@ -1,11 +1,11 @@
-
-
-import { Download, KanbanSquare, Plus, Rows3, Search } from "lucide-react";
+import { Download, EyeOff, KanbanSquare, Plus, Rows3, Search } from "lucide-react";
 import type { Closer, Faixa, Funil } from "@/lib/crm/tipos";
+import type { Empresa } from "@/lib/empresa";
+import { TODAS_AS_EMPRESAS } from "@/lib/crm/pipeline";
 import { SeletorPeriodo } from "@/components/layout/seletor-periodo";
 import { Botao } from "@/components/ui/botao";
 import { Entrada } from "@/components/ui/campo";
-import { Selecao } from "@/components/ui/selecao";
+import { Selecao, type Opcao } from "@/components/ui/selecao";
 import { cn } from "@/lib/utils";
 
 export type Visual = "kanban" | "lista";
@@ -14,6 +14,8 @@ export function BarraControles({
   funis,
   funilId,
   aoTrocarFunil,
+  empresa,
+  empresas,
   visual,
   aoTrocarVisual,
   busca,
@@ -24,6 +26,8 @@ export function BarraControles({
   closers,
   closerId,
   aoFiltrarCloser,
+  ocultarTestes,
+  aoAlternarTestes,
   aoNovoLead,
   aoExportar,
   totalFiltrado,
@@ -31,6 +35,8 @@ export function BarraControles({
   funis: Funil[];
   funilId: string;
   aoTrocarFunil: (id: string) => void;
+  empresa: Empresa;
+  empresas: Empresa[];
   visual: Visual;
   aoTrocarVisual: (v: Visual) => void;
   busca: string;
@@ -41,10 +47,25 @@ export function BarraControles({
   closers: Closer[];
   closerId: string;
   aoFiltrarCloser: (v: string) => void;
+  ocultarTestes: boolean;
+  aoAlternarTestes: () => void;
   aoNovoLead: () => void;
   aoExportar: () => void;
   totalFiltrado: number;
 }) {
+  const opcoesFunil: Opcao[] = funis.map((funil) => {
+    const dona = empresas.find((item) => item.id === funil.organizacao_id);
+    return {
+      valor: funil.id,
+      rotulo: funil.nome,
+      cor: dona?.cor,
+      grupo: empresa.consolidadora ? (dona?.nome ?? "Sem empresa") : undefined,
+    };
+  });
+  if (empresa.consolidadora) {
+    opcoesFunil.unshift({ valor: TODAS_AS_EMPRESAS, rotulo: "Todas as empresas" });
+  }
+
   return (
     <div className="flex flex-wrap items-center gap-2 px-6 pt-5 pb-4">
       <SeletorPeriodo compacto />
@@ -53,9 +74,9 @@ export function BarraControles({
         valor={funilId}
         aoMudar={aoTrocarFunil}
         tamanho="sm"
-        className="w-[162px]"
+        className="w-[190px]"
         aria-label="Funil"
-        opcoes={funis.map((f) => ({ valor: f.id, rotulo: f.nome }))}
+        opcoes={opcoesFunil}
       />
 
       <div className="inline-flex h-8 items-center rounded-[6px] border border-line bg-bg-soft p-0.5">
@@ -116,6 +137,17 @@ export function BarraControles({
       />
 
       <div className="ml-auto flex items-center gap-2">
+        <Botao
+          tamanho="sm"
+          variante="fantasma"
+          onClick={aoAlternarTestes}
+          aria-pressed={ocultarTestes}
+          title={ocultarTestes ? "Leads de teste ocultos. Clique para mostrar." : "Leads de teste visíveis. Clique para ocultar."}
+          className={ocultarTestes ? "border-line bg-bg-soft text-text" : "text-dim"}
+        >
+          <EyeOff />
+          Ocultar testes
+        </Botao>
         <span className="num hidden text-[11px] text-dim sm:inline">
           {totalFiltrado} {totalFiltrado === 1 ? "lead" : "leads"}
         </span>

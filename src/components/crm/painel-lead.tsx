@@ -3,8 +3,6 @@
 import { useEffect, useMemo, useState } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
 import * as Tabs from "@radix-ui/react-tabs";
-import { format } from "date-fns";
-import { ptBR } from "date-fns/locale";
 import { Loader2, Phone, PhoneOff, Plus, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 import { supabaseBrowser } from "@/lib/supabase/client";
@@ -23,6 +21,7 @@ import type { TablesUpdate } from "@/types/database";
 import { Botao } from "@/components/ui/botao";
 import { Selo } from "@/components/ui/selo";
 import { AreaTexto, Entrada } from "@/components/ui/campo";
+import { dataBr, dataHoraBr } from "@/lib/operacao";
 import { CampoAutosave } from "@/components/crm/campo-autosave";
 import {
   arrobaInstagram,
@@ -445,11 +444,7 @@ export function PainelLead({
                     />
                     <Linha
                       rotulo="Recebido em"
-                      valor={format(
-                        new Date(lead.recebido_em),
-                        "d 'de' MMM 'de' yyyy', às' HH:mm",
-                        { locale: ptBR },
-                      )}
+                      valor={dataHoraBr(lead.recebido_em)}
                     />
                     <Linha
                       rotulo="Closer"
@@ -472,11 +467,7 @@ export function PainelLead({
                     {lead.proximo_contato_em ? (
                       <Linha
                         rotulo="Próximo contato"
-                        valor={format(
-                          new Date(lead.proximo_contato_em + "T00:00:00"),
-                          "d 'de' MMMM 'de' yyyy",
-                          { locale: ptBR },
-                        )}
+                        valor={dataBr(lead.proximo_contato_em)}
                       />
                     ) : null}
                     {lead.observacoes ? (
@@ -710,9 +701,7 @@ export function PainelLead({
                             {l.atendeu ? "Atendeu" : "Não atendeu"}
                           </span>
                           <span className="num text-[11px] text-dim">
-                            {format(new Date(l.criado_em), "d MMM yyyy, HH:mm", {
-                              locale: ptBR,
-                            })}
+                            {dataHoraBr(l.criado_em)}
                           </span>
                         </div>
                         {l.descricao ? (

@@ -10,16 +10,17 @@ const LIMITE = 2000;
  * contador de ligacoes, etiquetas e data da ultima interacao.
  */
 export async function carregarLeads(opcoes: {
-  funilId: string;
+  funilIds: string[];
   inicio: Date | null;
   fim: Date | null;
 }): Promise<LeadCompleto[]> {
+  if (opcoes.funilIds.length === 0) return [];
   const supabase = supabaseBrowser();
 
   let consulta = supabase
     .from("leads_lustro")
     .select("*")
-    .eq("funil_id", opcoes.funilId)
+    .in("funil_id", opcoes.funilIds)
     .order("recebido_em", { ascending: false })
     .limit(LIMITE);
 
