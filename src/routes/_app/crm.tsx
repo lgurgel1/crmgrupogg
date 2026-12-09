@@ -15,14 +15,7 @@ async function carregarBase(): Promise<BaseFunil | null> {
     supabase.from("scoring_regras_lustro").select("*").eq("ativo", true),
   ]);
   if (!funis.data || funis.data.length === 0) return null;
-  return {
-    funis: funis.data,
-    etapas: etapas.data ?? [],
-    closers: closers.data ?? [],
-    faixas: faixas.data ?? [],
-    etiquetas: etiquetas.data ?? [],
-    regras: regras.data ?? [],
-  };
+  return { funis: funis.data, etapas: etapas.data ?? [], closers: closers.data ?? [], faixas: faixas.data ?? [], etiquetas: etiquetas.data ?? [], regras: regras.data ?? [] };
 }
 
 export const Route = createFileRoute("/_app/crm")({
@@ -32,6 +25,8 @@ export const Route = createFileRoute("/_app/crm")({
       { name: "description", content: "Pipeline comercial em kanban." },
       { property: "og:title", content: "CRM, Grupo GG" },
       { property: "og:description", content: "Pipeline comercial em kanban." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   loader: () => carregarBase(),
@@ -45,19 +40,8 @@ function PaginaCrm() {
   const empresaId = useEmpresaId();
   const empresa = empresas.find((item) => item.id === empresaId);
   if (!base) {
-    return (
-      <div className="px-6 py-6">
-        <div className="mx-auto max-w-3xl pt-10">
-          <Vazio
-            titulo="Nenhum funil ativo"
-            frase="O funil padrão vem no schema como Funil Respondi. Confira em funis_lustro se o registro existe e está ativo."
-          />
-        </div>
-      </div>
-    );
+    return <div className="px-6 py-6"><div className="mx-auto max-w-3xl pt-10"><Vazio titulo="Nenhum funil ativo" frase="Confira em funis_lustro se existe um funil ativo para esta empresa." /></div></div>;
   }
-  if (!empresa) {
-    return <p className="px-6 py-6 text-[13px] text-muted">carregando a empresa</p>;
-  }
+  if (!empresa) return <p className="px-6 py-6 text-[13px] text-muted">carregando a empresa</p>;
   return <TelaFunil key={empresa.id} base={base} empresa={empresa} empresas={empresas} />;
 }

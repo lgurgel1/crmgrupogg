@@ -54,12 +54,18 @@ export function Casca({
         <main className="min-h-0 flex-1 overflow-y-auto">{children}</main>
       </div>
       <PainelCadencia
-        key={leadCadencia ?? "fechado"}
-        leadId={leadCadencia}
+        key={leadCadencia ? `${leadCadencia.leadId}-${leadCadencia.tipoAcao}-${leadCadencia.reuniaoId ?? ""}` : "fechado"}
+        leadId={leadCadencia?.leadId ?? null}
+        tipoAcao={leadCadencia?.tipoAcao ?? "cadencia"}
+        reuniaoId={leadCadencia?.reuniaoId ?? null}
         aoFechar={fecharPainelCadencia}
         aoAgendar={(id) => {
           fecharPainelCadencia();
           router.push(`/crm?lead=${id}&agendar=reuniao`);
+        }}
+        aoMover={(id, chave) => {
+          fecharPainelCadencia();
+          router.push(`/crm?lead=${id}&mover=${chave}`);
         }}
       />
     </div>

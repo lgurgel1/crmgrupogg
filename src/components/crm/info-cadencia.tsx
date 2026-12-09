@@ -1,52 +1,99 @@
 import { useEffect, useState } from "react";
-import { Phone } from "lucide-react";
-import type { LeadCompleto } from "@/lib/crm/tipos";
-import { cronometroPrimeiraLigacao, textoProximaAcao } from "@/lib/cadencia";
+import { CalendarDays, Phone } from "lucide-react";
+import type { Etapa, LeadCompleto } from "@/lib/crm/tipos";
+import {
+  formatarHorarioAcao,
+  indicadorPrimeiraLigacao,
+  textoProximaAcao,
+  type FilaCadencia,
+} from "@/lib/cadencia";
 import { abrirPainelCadencia } from "@/lib/painel-cadencia";
 import { Botao } from "@/components/ui/botao";
 import { cn } from "@/lib/utils";
 
-export function InfoCadencia({ lead, compacto = false }: { lead: LeadCompleto; compacto?: boolean }) {
+export function InfoCadencia({
+  lead,
+  etapa,
+  compacto = false,
+}: {
+  lead: LeadCompleto;
+  etapa?: Etapa;
+  compacto?: boolean;
+}) {
   const [agora, setAgora] = useState(() => new Date());
   useEffect(() => {
     const intervalo = window.setInterval(() => setAgora(new Date()), 60_000);
     return () => window.clearInterval(intervalo);
   }, []);
 
-  const cronometro = cronometroPrimeiraLigacao(lead, agora);
-  const proxima = textoProximaAcao(lead.proxima_acao_em, agora);
-  const cor = { ok: "text-ok", warn: "text-warn", red: "text-red", muted: "text-muted" }[cronometro.cor];
+  const cronometro = indicadorPrimeiraLigacao(lead, etapa?.chave, agora);
+  const cadencia = lead.acoes_cadencia.find((item) => item.tipo_acao === "cadencia");
+  const retorno = lead.acoes_cadencia.find((item) => item.tipo_acao === "retorno");
+  const acao = cadencia ?? retorno;
+  const proxima = textoProximaAcao(acao?.proxima_acao_em ?? null, agora);
+  const cor = cronometro ? { ok: "text-ok", warn: "text-warn", red: "text-red", muted: "text-muted" }[cronometro.cor] : "";
+  const cadenciaVisivel = lead.cadencia_status === "ativa" && (etapa?.chave === "novo" || etapa?.chave === "tentando_contato");
+
+  function executar(item: FilaCadencia) {
+    if (!item.lead_id) return;
+    abrirPainelCadencia(item.lead_id, item.tipo_acao === "retorno" ? "retorno" : "cadencia", item.reuniao_id);
+  }
 
   return (
     <div
-      className={cn("space-y-1.5", compacto && "min-w-[160px]")}
+      className={cn("space-y-1.5", compacto && "min-w-[190px]")}
       onPointerDown={(event) => event.stopPropagation()}
       onClick={(event) => event.stopPropagation()}
     >
-      <p className={cn("num text-[11px] font-semibold", cor)}>{cronometro.texto}</p>
-      {lead.cadencia_status === "ativa" ? (
-        <div className="space-y-1">
-          <p className="text-[10px] font-semibold text-muted">
-            Passo {lead.cadencia_passo ?? 1}/{lead.cadencia_total_passos ?? "–"}
-            {lead.cadencia_passo_titulo ? ` · ${lead.cadencia_passo_titulo}` : ""}
-          </p>
-          {proxima ? (
-            <p className={cn("num text-[10px]", proxima.vencido ? "font-semibold text-red" : "text-dim")}>
-              {proxima.texto}
-            </p>
-          ) : null}
-        </div>
+      {cronometro ? <p className={cn("num text-[11px] font-semibold", cor)}>{cronometro.texto}</p> : null}
+
+      {cadenciaVisivel && cadencia ? (
+        <p className={cn("text-[10px] leading-relaxed", proxima?.vencido ? "font-semibold text-red" : "text-muted")}>
+          Passo {cadencia.cadencia_passo ?? 1} de {cadencia.total_passos ?? "–"} · {cadencia.passo_titulo ?? "Follow up"}
+          {proxima ? ` · ${proxima.texto}` : ""}
+        </p>
       ) : null}
-      <Botao
-        tamanho="sm"
-        variante="fantasma"
-        className="h-7 border-line px-2 text-[11px]"
-        onClick={() => abrirPainelCadencia(lead.id)}
-        aria-label={`Follow up de ${lead.nome}`}
-      >
-        <Phone />
-        Follow up
-      </Botao>
+
+      {retorno ? (
+        <p className={cn("text-[10px] leading-relaxed", proxima?.vencido ? "font-semibold text-red" : "text-muted")}>
+          Retorno · {retorno.retorno_nota || "Retomar conversa"}{proxima ? ` · ${proxima.texto}` : ""}
+        </p>
+      ) : null}
+
+      {etapa?.chave === "reuniao_agendada" && lead.reuniao_atual ? (
+        <p className="flex flex-wrap items-center gap-1.5 text-[10px] text-muted">
+          <CalendarDays className="size-3" /> Reunião · {formatarHorarioAcao(lead.reuniao_atual.inicio, agora)}
+          {lead.reuniao_atual.confirmada_em ? <span className="rounded bg-ok/10 px-1.5 py-0.5 font-semibold text-ok">Confirmada</span> : null}
+        </p>
+      ) : null}
+
+      {lead.cadencia_status === "pausada" ? <SeloDiscreto texto="Pausado" cor="warn" /> : null}
+      {lead.cadencia_status === "concluida" ? <SeloDiscreto texto="Cadência finalizada" cor="muted" /> : null}
+
+      {acao && (cadenciaVisivel || retorno) ? (
+        <Botao
+          tamanho="sm"
+          variante={proxima?.vencido ? "perigo" : "primario"}
+          className="h-7 max-w-full px-2 text-[11px]"
+          onClick={() => executar(acao)}
+          aria-label={`${retorno ? "Executar retorno" : "Executar follow up"} de ${lead.nome}`}
+        >
+          <Phone />
+          <span className="truncate">
+            {retorno
+              ? "Executar"
+              : cadencia?.exige_ligacao
+                ? `Ligar · ${cadencia.passo_titulo ?? "Follow up"}`
+                : cadencia?.canal === "instagram"
+                  ? `Instagram · ${cadencia.passo_titulo ?? "Follow up"}`
+                  : `Mensagem · ${cadencia?.passo_titulo ?? "Follow up"}`}
+          </span>
+        </Botao>
+      ) : null}
     </div>
   );
+}
+
+function SeloDiscreto({ texto, cor }: { texto: string; cor: "warn" | "muted" }) {
+  return <span className={cn("inline-flex rounded px-1.5 py-0.5 text-[10px] font-semibold", cor === "warn" ? "bg-warn/10 text-warn" : "bg-bg-soft text-muted")}>{texto}</span>;
 }

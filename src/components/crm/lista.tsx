@@ -173,7 +173,7 @@ export function Lista({
                     {nomeEtapa.get(l.etapa_id) ?? "sem etapa"}
                   </td>
                   <td className="px-3 py-2.5">
-                    <InfoCadencia lead={l} compacto />
+                    <InfoCadencia lead={l} etapa={etapas.find((etapa) => etapa.id === l.etapa_id)} compacto />
                   </td>
                   <td className="px-3 py-2.5 text-muted">
                     {l.closer_id ? (nomeCloser.get(l.closer_id) ?? "") : (

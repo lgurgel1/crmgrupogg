@@ -32,13 +32,11 @@ export function corDaCategoria(
 }
 
 export const MOTIVOS_PERDA = [
-  "Preço",
-  "Sem fit",
-  "Escolheu concorrente",
   "Sem verba",
-  "Sumiu",
+  "Sem interesse",
+  "Não respondeu",
+  "Fechou com outro",
   "Fora do perfil",
-  "Sem previsão",
 ] as const;
 
 export const DISPOSICAO = {
@@ -55,21 +53,13 @@ export function rotuloDisposicao(valor: string | null | undefined) {
 
 /** Etapas que pedem dado antes de aceitar o card. */
 export type ChaveExigente =
-  | "follow_agendamento"
-  | "follow_pos"
   | "reuniao_agendada"
-  | "reuniao_realizada"
-  | "no_show"
   | "ganho"
   | "perdido"
   | "futuro_contato";
 
 const EXIGENTES: ChaveExigente[] = [
-  "follow_agendamento",
-  "follow_pos",
   "reuniao_agendada",
-  "reuniao_realizada",
-  "no_show",
   "ganho",
   "perdido",
   "futuro_contato",

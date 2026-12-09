@@ -1,4 +1,11 @@
 # Roadmap Grupo GG
+- [x] Parte 4: formatadores únicos de tempo, ação e horário em America/Fortaleza
+- [x] Parte 4: cards e lista com fila completa, reunião, retorno e ações de cadência
+- [x] Parte 4: fila unificada com quatro tipos de ação, realtime e notificações
+- [x] Parte 4: painel Executar para cadência, retorno, confirmação e resultado de reunião
+- [x] Parte 4: mover leads somente por RPC, com menus, regras, arrasto otimista e seleção múltipla
+- [x] Parte 4: 69 testes e fluxos simulados no navegador, sem escrita no banco real
+- [ ] Parte 4: confirmar na sessão autenticada real (indisponível ao assistente; Vannessa e Fabio conferidos na fila real por leitura)
 - [x] Parte 3: página Análise de follow up com KPIs comparativos, gráficos e tabelas da view existente
 - [ ] Parte 3: conferir com dados reais na sessão autenticada (indisponível ao assistente; fluxo simulado no navegador passou)
 - [x] Cadência: cronômetro, andamento e botão Follow up nos cards e na lista

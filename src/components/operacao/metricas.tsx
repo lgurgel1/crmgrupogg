@@ -114,11 +114,11 @@ export function Metricas({ compacto = false }: { compacto?: boolean }) {
               { titulo: "No show", valor: s.noShow },
               { titulo: "Não fechou", valor: s.perdidos },
               {
-                titulo: "Follow pós reunião",
+                titulo: "Em fechamento",
                 valor: ls.filter(
                   (l) =>
                     etapas.dados.find((e) => e.id === l.etapa_id)?.chave ===
-                    "follow_pos",
+                    "reuniao_realizada",
                 ).length,
               },
             ]}

@@ -1,19 +1,27 @@
 import { useSyncExternalStore } from "react";
+import type { TipoAcaoFila } from "@/lib/cadencia";
 
-let leadAtual: string | null = null;
+export type PedidoCadencia = {
+  leadId: string;
+  tipoAcao: TipoAcaoFila;
+  reuniaoId: string | null;
+};
+
+let atual: PedidoCadencia | null = null;
 const ouvintes = new Set<() => void>();
+function emitir() { ouvintes.forEach((ouvinte) => ouvinte()); }
 
-function emitir() {
-  ouvintes.forEach((ouvinte) => ouvinte());
-}
-
-export function abrirPainelCadencia(leadId: string) {
-  leadAtual = leadId;
+export function abrirPainelCadencia(
+  leadId: string,
+  tipoAcao: TipoAcaoFila = "cadencia",
+  reuniaoId: string | null = null,
+) {
+  atual = { leadId, tipoAcao, reuniaoId };
   emitir();
 }
 
 export function fecharPainelCadencia() {
-  leadAtual = null;
+  atual = null;
   emitir();
 }
 
@@ -23,7 +31,7 @@ export function useLeadCadenciaAberto() {
       ouvintes.add(ouvinte);
       return () => ouvintes.delete(ouvinte);
     },
-    () => leadAtual,
+    () => atual,
     () => null,
   );
 }
