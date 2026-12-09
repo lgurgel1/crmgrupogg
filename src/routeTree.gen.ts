@@ -13,6 +13,7 @@ import { Route as AppRouteImport } from './routes/_app'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as AppIndexRouteImport } from './routes/_app/index'
 import { Route as AppAgendaRouteImport } from './routes/_app/agenda'
+import { Route as AppAnaliseFollowUpRouteImport } from './routes/_app/analise-follow-up'
 import { Route as AppAssistenteRouteImport } from './routes/_app/assistente'
 import { Route as AppConfiguracoesRouteImport } from './routes/_app/configuracoes'
 import { Route as AppCrmRouteImport } from './routes/_app/crm'
@@ -51,6 +52,11 @@ const AppIndexRoute = AppIndexRouteImport.update({
 const AppAgendaRoute = AppAgendaRouteImport.update({
   id: '/agenda',
   path: '/agenda',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppAnaliseFollowUpRoute = AppAnaliseFollowUpRouteImport.update({
+  id: '/analise-follow-up',
+  path: '/analise-follow-up',
   getParentRoute: () => AppRoute,
 } as any)
 const AppAssistenteRoute = AppAssistenteRouteImport.update({
@@ -161,6 +167,7 @@ export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
   '/login': typeof LoginRoute
   '/agenda': typeof AppAgendaRoute
+  '/analise-follow-up': typeof AppAnaliseFollowUpRoute
   '/assistente': typeof AppAssistenteRoute
   '/configuracoes': typeof AppConfiguracoesRoute
   '/crm': typeof AppCrmRoute
@@ -185,6 +192,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/agenda': typeof AppAgendaRoute
+  '/analise-follow-up': typeof AppAnaliseFollowUpRoute
   '/assistente': typeof AppAssistenteRoute
   '/configuracoes': typeof AppConfiguracoesRoute
   '/crm': typeof AppCrmRoute
@@ -212,6 +220,7 @@ export interface FileRoutesById {
   '/_app': typeof AppRouteWithChildren
   '/login': typeof LoginRoute
   '/_app/agenda': typeof AppAgendaRoute
+  '/_app/analise-follow-up': typeof AppAnaliseFollowUpRoute
   '/_app/assistente': typeof AppAssistenteRoute
   '/_app/configuracoes': typeof AppConfiguracoesRoute
   '/_app/crm': typeof AppCrmRoute
@@ -240,6 +249,7 @@ export interface FileRouteTypes {
     | '/'
     | '/login'
     | '/agenda'
+    | '/analise-follow-up'
     | '/assistente'
     | '/configuracoes'
     | '/crm'
@@ -264,6 +274,7 @@ export interface FileRouteTypes {
   to:
     | '/login'
     | '/agenda'
+    | '/analise-follow-up'
     | '/assistente'
     | '/configuracoes'
     | '/crm'
@@ -290,6 +301,7 @@ export interface FileRouteTypes {
     | '/_app'
     | '/login'
     | '/_app/agenda'
+    | '/_app/analise-follow-up'
     | '/_app/assistente'
     | '/_app/configuracoes'
     | '/_app/crm'
@@ -348,6 +360,13 @@ declare module '@tanstack/react-router' {
       path: '/agenda'
       fullPath: '/agenda'
       preLoaderRoute: typeof AppAgendaRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/analise-follow-up': {
+      id: '/_app/analise-follow-up'
+      path: '/analise-follow-up'
+      fullPath: '/analise-follow-up'
+      preLoaderRoute: typeof AppAnaliseFollowUpRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/assistente': {
@@ -495,6 +514,7 @@ declare module '@tanstack/react-router' {
 
 interface AppRouteChildren {
   AppAgendaRoute: typeof AppAgendaRoute
+  AppAnaliseFollowUpRoute: typeof AppAnaliseFollowUpRoute
   AppAssistenteRoute: typeof AppAssistenteRoute
   AppConfiguracoesRoute: typeof AppConfiguracoesRoute
   AppCrmRoute: typeof AppCrmRoute
@@ -518,6 +538,7 @@ interface AppRouteChildren {
 
 const AppRouteChildren: AppRouteChildren = {
   AppAgendaRoute: AppAgendaRoute,
+  AppAnaliseFollowUpRoute: AppAnaliseFollowUpRoute,
   AppAssistenteRoute: AppAssistenteRoute,
   AppConfiguracoesRoute: AppConfiguracoesRoute,
   AppCrmRoute: AppCrmRoute,

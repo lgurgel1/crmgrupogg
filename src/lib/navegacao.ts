@@ -1,4 +1,5 @@
 import {
+  Activity,
   BarChart3,
   Building2,
   CalendarDays,
@@ -49,6 +50,7 @@ export const NAVEGACAO: GrupoNav[] = [
       { href: "/follow-ups", rotulo: "Follow ups", descricao: "cadência de contatos atrasados, de hoje e próximos", icone: ListTodo },
       { href: "/agenda", rotulo: "Atividades", descricao: "reuniões e calendário semanal por closer", icone: CalendarDays },
       { href: "/metricas", rotulo: "Indicadores", descricao: "performance e custo de aquisição", icone: BarChart3 },
+      { href: "/analise-follow-up", rotulo: "Análise de follow up", descricao: "velocidade de atendimento, cadência e conversão em vendas", icone: Activity },
       { href: "/propostas", rotulo: "Propostas", descricao: "crie, envie e acompanhe propostas", icone: FileText },
       { href: "/propostas/apresentacao", rotulo: "Materiais de venda", descricao: "pitch e materiais comerciais", icone: Presentation },
       { href: "/propostas/bastao", rotulo: "Passagem de bastão", descricao: "registre o cliente fechado e envie ao operacional", icone: Handshake },

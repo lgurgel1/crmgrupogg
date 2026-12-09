@@ -1,4 +1,6 @@
 # Roadmap Grupo GG
+- [x] Parte 3: página Análise de follow up com KPIs comparativos, gráficos e tabelas da view existente
+- [ ] Parte 3: conferir com dados reais na sessão autenticada (indisponível ao assistente; fluxo simulado no navegador passou)
 - [x] Cadência: cronômetro, andamento e botão Follow up nos cards e na lista
 - [x] Cadência: painel Executar passo usando exclusivamente as RPCs existentes
 - [x] Cadência: página Follow Ups com abas, badge, atualização e realtime
