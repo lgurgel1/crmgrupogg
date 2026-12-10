@@ -23,6 +23,7 @@ import { Selo } from "@/components/ui/selo";
 import { AreaTexto, Entrada } from "@/components/ui/campo";
 import { dataBr, dataHoraBr } from "@/lib/operacao";
 import { CampoAutosave } from "@/components/crm/campo-autosave";
+import { PlaybookDaEtapa } from "@/components/playbook/playbook-da-etapa";
 import {
   arrobaInstagram,
   chaveBusca,
@@ -475,6 +476,8 @@ export function PainelLead({
                     ) : null}
                   </div>
                 )}
+
+                <PlaybookDaEtapa organizacaoId={lead.organizacao_id} etapaChave={etapa?.chave} lead={{ nome: lead.nome, empresa: lead.empresa, segmento: lead.segmento }} />
 
                 {/* respostas do formulario */}
                 <div>

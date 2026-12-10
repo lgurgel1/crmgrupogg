@@ -29,6 +29,8 @@ import { Route as AppMetasMarketingRouteImport } from './routes/_app/metas/marke
 import { Route as AppMetasOperacionalRouteImport } from './routes/_app/metas/operacional'
 import { Route as AppOperacionalIndexRouteImport } from './routes/_app/operacional/index'
 import { Route as AppOperacionalClientesRouteImport } from './routes/_app/operacional/clientes'
+import { Route as AppPlaybookIndexRouteImport } from './routes/_app/playbook.index'
+import { Route as AppPlaybookSlugRouteImport } from './routes/_app/playbook.$slug'
 import { Route as AppPropostasIndexRouteImport } from './routes/_app/propostas/index'
 import { Route as AppPropostasApresentacaoRouteImport } from './routes/_app/propostas/apresentacao'
 import { Route as AppPropostasBastaoRouteImport } from './routes/_app/propostas/bastao'
@@ -134,6 +136,16 @@ const AppOperacionalClientesRoute = AppOperacionalClientesRouteImport.update({
   path: '/operacional/clientes',
   getParentRoute: () => AppRoute,
 } as any)
+const AppPlaybookIndexRoute = AppPlaybookIndexRouteImport.update({
+  id: '/playbook/',
+  path: '/playbook/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppPlaybookSlugRoute = AppPlaybookSlugRouteImport.update({
+  id: '/playbook/$slug',
+  path: '/playbook/$slug',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppPropostasIndexRoute = AppPropostasIndexRouteImport.update({
   id: '/propostas/',
   path: '/propostas/',
@@ -181,10 +193,12 @@ export interface FileRoutesByFullPath {
   '/metas/marketing': typeof AppMetasMarketingRoute
   '/metas/operacional': typeof AppMetasOperacionalRoute
   '/operacional/clientes': typeof AppOperacionalClientesRoute
+  '/playbook/$slug': typeof AppPlaybookSlugRoute
   '/propostas/apresentacao': typeof AppPropostasApresentacaoRoute
   '/propostas/bastao': typeof AppPropostasBastaoRoute
   '/financeiro/': typeof AppFinanceiroIndexRoute
   '/operacional/': typeof AppOperacionalIndexRoute
+  '/playbook/': typeof AppPlaybookIndexRoute
   '/propostas/': typeof AppPropostasIndexRoute
   '/api/public/webhook/reprocessar': typeof ApiPublicWebhookReprocessarRoute
   '/api/public/webhook/respondi': typeof ApiPublicWebhookRespondiRoute
@@ -207,10 +221,12 @@ export interface FileRoutesByTo {
   '/metas/marketing': typeof AppMetasMarketingRoute
   '/metas/operacional': typeof AppMetasOperacionalRoute
   '/operacional/clientes': typeof AppOperacionalClientesRoute
+  '/playbook/$slug': typeof AppPlaybookSlugRoute
   '/propostas/apresentacao': typeof AppPropostasApresentacaoRoute
   '/propostas/bastao': typeof AppPropostasBastaoRoute
   '/financeiro': typeof AppFinanceiroIndexRoute
   '/operacional': typeof AppOperacionalIndexRoute
+  '/playbook': typeof AppPlaybookIndexRoute
   '/propostas': typeof AppPropostasIndexRoute
   '/api/public/webhook/reprocessar': typeof ApiPublicWebhookReprocessarRoute
   '/api/public/webhook/respondi': typeof ApiPublicWebhookRespondiRoute
@@ -235,10 +251,12 @@ export interface FileRoutesById {
   '/_app/metas/marketing': typeof AppMetasMarketingRoute
   '/_app/metas/operacional': typeof AppMetasOperacionalRoute
   '/_app/operacional/clientes': typeof AppOperacionalClientesRoute
+  '/_app/playbook/$slug': typeof AppPlaybookSlugRoute
   '/_app/propostas/apresentacao': typeof AppPropostasApresentacaoRoute
   '/_app/propostas/bastao': typeof AppPropostasBastaoRoute
   '/_app/financeiro/': typeof AppFinanceiroIndexRoute
   '/_app/operacional/': typeof AppOperacionalIndexRoute
+  '/_app/playbook/': typeof AppPlaybookIndexRoute
   '/_app/propostas/': typeof AppPropostasIndexRoute
   '/api/public/webhook/reprocessar': typeof ApiPublicWebhookReprocessarRoute
   '/api/public/webhook/respondi': typeof ApiPublicWebhookRespondiRoute
@@ -263,10 +281,12 @@ export interface FileRouteTypes {
     | '/metas/marketing'
     | '/metas/operacional'
     | '/operacional/clientes'
+    | '/playbook/$slug'
     | '/propostas/apresentacao'
     | '/propostas/bastao'
     | '/financeiro/'
     | '/operacional/'
+    | '/playbook/'
     | '/propostas/'
     | '/api/public/webhook/reprocessar'
     | '/api/public/webhook/respondi'
@@ -289,10 +309,12 @@ export interface FileRouteTypes {
     | '/metas/marketing'
     | '/metas/operacional'
     | '/operacional/clientes'
+    | '/playbook/$slug'
     | '/propostas/apresentacao'
     | '/propostas/bastao'
     | '/financeiro'
     | '/operacional'
+    | '/playbook'
     | '/propostas'
     | '/api/public/webhook/reprocessar'
     | '/api/public/webhook/respondi'
@@ -316,10 +338,12 @@ export interface FileRouteTypes {
     | '/_app/metas/marketing'
     | '/_app/metas/operacional'
     | '/_app/operacional/clientes'
+    | '/_app/playbook/$slug'
     | '/_app/propostas/apresentacao'
     | '/_app/propostas/bastao'
     | '/_app/financeiro/'
     | '/_app/operacional/'
+    | '/_app/playbook/'
     | '/_app/propostas/'
     | '/api/public/webhook/reprocessar'
     | '/api/public/webhook/respondi'
@@ -474,6 +498,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppOperacionalClientesRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/playbook/': {
+      id: '/_app/playbook/'
+      path: '/playbook'
+      fullPath: '/playbook/'
+      preLoaderRoute: typeof AppPlaybookIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/playbook/$slug': {
+      id: '/_app/playbook/$slug'
+      path: '/playbook/$slug'
+      fullPath: '/playbook/$slug'
+      preLoaderRoute: typeof AppPlaybookSlugRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/propostas/': {
       id: '/_app/propostas/'
       path: '/propostas'
@@ -529,10 +567,12 @@ interface AppRouteChildren {
   AppMetasMarketingRoute: typeof AppMetasMarketingRoute
   AppMetasOperacionalRoute: typeof AppMetasOperacionalRoute
   AppOperacionalClientesRoute: typeof AppOperacionalClientesRoute
+  AppPlaybookSlugRoute: typeof AppPlaybookSlugRoute
   AppPropostasApresentacaoRoute: typeof AppPropostasApresentacaoRoute
   AppPropostasBastaoRoute: typeof AppPropostasBastaoRoute
   AppFinanceiroIndexRoute: typeof AppFinanceiroIndexRoute
   AppOperacionalIndexRoute: typeof AppOperacionalIndexRoute
+  AppPlaybookIndexRoute: typeof AppPlaybookIndexRoute
   AppPropostasIndexRoute: typeof AppPropostasIndexRoute
 }
 
@@ -553,10 +593,12 @@ const AppRouteChildren: AppRouteChildren = {
   AppMetasMarketingRoute: AppMetasMarketingRoute,
   AppMetasOperacionalRoute: AppMetasOperacionalRoute,
   AppOperacionalClientesRoute: AppOperacionalClientesRoute,
+  AppPlaybookSlugRoute: AppPlaybookSlugRoute,
   AppPropostasApresentacaoRoute: AppPropostasApresentacaoRoute,
   AppPropostasBastaoRoute: AppPropostasBastaoRoute,
   AppFinanceiroIndexRoute: AppFinanceiroIndexRoute,
   AppOperacionalIndexRoute: AppOperacionalIndexRoute,
+  AppPlaybookIndexRoute: AppPlaybookIndexRoute,
   AppPropostasIndexRoute: AppPropostasIndexRoute,
 }
 

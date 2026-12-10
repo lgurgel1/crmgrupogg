@@ -40,3 +40,4 @@ use the editor.
 - Financial math (MRR/TCV, receivables, expense totals, rateio) lives only in pure functions in `src/lib/financeiro-gg.ts` with tests in `src/test/financeiro-gg.test.ts`; screens just render their output so the rules stay testable.
 - Manual client registration uses an authenticated server function and the RLS-bound `gg_cadastrar_cliente` transaction to keep client creation and optional lead conversion atomic; reported historical payments are client metadata, not duplicate finance entries.
 - Server-function calls attach the current Supabase bearer through `src/lib/attach-auth.ts` so the existing browser-owned session is validated by server middleware.
+- Playbook reads/writes the existing `playbook_documentos` table straight from the browser (RLS scopes by company); markdown rules (anchors, script text, lead placeholders, search) live as pure functions in `src/lib/playbook.ts` with tests in `src/test/playbook*.test.ts*`.

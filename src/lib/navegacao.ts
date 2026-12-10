@@ -10,6 +10,7 @@ import {
   KanbanSquare,
   LayoutGrid,
   ListTodo,
+  BookOpen,
   Megaphone,
   Presentation,
   Settings,
@@ -48,6 +49,7 @@ export const NAVEGACAO: GrupoNav[] = [
     itens: [
       { href: "/crm", rotulo: "Pipeline", descricao: "leads e funil comercial em kanban", icone: KanbanSquare },
       { href: "/follow-ups", rotulo: "Follow ups", descricao: "cadência de contatos atrasados, de hoje e próximos", icone: ListTodo },
+      { href: "/playbook", rotulo: "Playbook", descricao: "scripts e guias comerciais por etapa do funil", icone: BookOpen },
       { href: "/agenda", rotulo: "Atividades", descricao: "reuniões e calendário semanal por closer", icone: CalendarDays },
       { href: "/metricas", rotulo: "Indicadores", descricao: "performance e custo de aquisição", icone: BarChart3 },
       { href: "/analise-follow-up", rotulo: "Análise de follow up", descricao: "velocidade de atendimento, cadência e conversão em vendas", icone: Activity },

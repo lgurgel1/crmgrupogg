@@ -31,3 +31,6 @@
 - [x] Formulário: encaminhar novos leads de turismo ao pipeline VoaTech (regra e transação testadas; entrega real continua pendente)
 - [x] Clientes: cadastro manual com empresa, sócio, faturamento, telefone, pagamento e duração de contrato (salvamento testado em banco descartável)
 - [ ] Clientes: conferir cadastro na sessão real (acesso Supabase externo indisponível para o assistente)
+
+- [x] Parte 5: Playbook comercial (página, scripts copiáveis, busca, edição e Playbook no lead)
+- [ ] Parte 5: conferir com a sessão real (editar um documento e copiar script de um lead em Reunião agendada)

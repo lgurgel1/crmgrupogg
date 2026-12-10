@@ -16,6 +16,7 @@ import type { Etapa, ReuniaoResumo } from "@/lib/crm/tipos";
 import { Botao } from "@/components/ui/botao";
 import { AreaTexto, Entrada } from "@/components/ui/campo";
 import { Selecao } from "@/components/ui/selecao";
+import { PlaybookDaEtapa } from "@/components/playbook/playbook-da-etapa";
 
 type LeadResumo = {
   id: string;
@@ -25,6 +26,8 @@ type LeadResumo = {
   instagram: string | null;
   funil_id: string;
   etapa_id: string;
+  segmento: string | null;
+  organizacao_id: string | null;
 };
 
 export function PainelCadencia({
@@ -64,7 +67,7 @@ export function PainelCadencia({
       const db = supabaseBrowser();
       const [respostaPasso, respostaLead] = await Promise.all([
         db.rpc("cadencia_passo_atual", { p_lead_id: leadId }),
-        db.from("leads_lustro").select("id,nome,empresa,telefone,instagram,funil_id,etapa_id").eq("id", leadId).single(),
+        db.from("leads_lustro").select("id,nome,empresa,telefone,instagram,funil_id,etapa_id,segmento,organizacao_id").eq("id", leadId).single(),
       ]);
       if (respostaPasso.error) throw respostaPasso.error;
       if (respostaLead.error) throw respostaLead.error;
@@ -353,6 +356,7 @@ export function PainelCadencia({
                 {!passo.tem_passo ? <p className="rounded-lg border border-line bg-bg-soft p-4 text-center text-[12px] text-muted">Não há um passo ativo agora. Você pode iniciar a cadência no rodapé.</p> : null}
               </div>
             ) : <p className="py-16 text-center text-sm text-muted">Não foi possível carregar os dados deste lead.</p>}
+            {lead && !carregando ? <div className="mt-5"><PlaybookDaEtapa organizacaoId={lead.organizacao_id} etapaChave={etapaAtual?.chave} lead={{ nome: lead.nome, empresa: lead.empresa, segmento: lead.segmento }} /></div> : null}
           </div>
 
           {tipoAcao === "cadencia" && !proximoPasso && !concluido ? (
