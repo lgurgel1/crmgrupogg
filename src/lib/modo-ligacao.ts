@@ -59,6 +59,18 @@ export function dividirEtapas(md: string): EtapaLigacao[] {
   return saida;
 }
 
+/** Texto antes do primeiro marcador de etapa (e do título dessa etapa), sem o título principal "# ". */
+export function introducaoRoteiro(md: string) {
+  const etapas = dividirEtapas(md);
+  const primeira = etapas[0];
+  if (!primeira) return "";
+  const linhas = md.split("\n");
+  const cabecalho = primeira.md.split("\n")[0]?.trim() ?? "";
+  const idx = linhas.findIndex((l) => l.trim() === cabecalho);
+  const antes = (idx > 0 ? linhas.slice(0, idx) : []).filter((l) => !/^#\s/.test(l));
+  return removerMarcadores(antes.join("\n")).trim();
+}
+
 /** Seção ## cujo título começa com o texto pedido, até o próximo título ## (ou #). */
 export function secaoDoDocumento(md: string, inicioTitulo: string) {
   const linhas = md.split("\n");

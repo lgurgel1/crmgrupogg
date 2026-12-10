@@ -86,3 +86,11 @@ it("resumo para o closer igual ao exemplo", () => {
 it("retorno amanhã às 9h no horário de Fortaleza", () => {
   expect(horarioRetorno("amanha", new Date("2026-12-10T23:30:00-03:00")).toISOString()).toBe("2026-12-11T12:00:00.000Z");
 });
+
+describe("introducaoRoteiro", () => {
+  it("devolve o texto antes da primeira etapa, sem o título principal", async () => {
+    const { introducaoRoteiro } = await import("@/lib/modo-ligacao");
+    const md = "# Script\n\n**Objetivo do SDR:** qualificar\n\n## 1️⃣ Abertura\n<!-- etapa:abertura -->\n\n> Oi [NOME]\n";
+    expect(introducaoRoteiro(md)).toBe("**Objetivo do SDR:** qualificar");
+  });
+});

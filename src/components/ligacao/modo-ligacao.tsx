@@ -11,7 +11,7 @@ import type { Json } from "@/types/database";
 import type { DocPlaybook } from "@/lib/playbook";
 import { carregarDocumentosLigacao } from "@/lib/playbook-dados";
 import {
-  dividirEtapas, faixaInicial, gerarResumo, lerBant, preencherLigacao, secaoDoDocumento, type Bant,
+  dividirEtapas, faixaInicial, introducaoRoteiro, gerarResumo, lerBant, preencherLigacao, secaoDoDocumento, type Bant,
 } from "@/lib/modo-ligacao";
 import { MOTIVOS_PERDA } from "@/lib/funil";
 import { linkWhatsApp, cn, formatarTelefone } from "@/lib/utils";
@@ -172,6 +172,8 @@ export function ModoLigacao({ leadId, origem, roteiro, empresas }: { leadId: str
   const reuniaoTexto = reuniao ? `Reunião marcada: ${dia} às ${horario}${reuniao.closerNome ? ` com ${reuniao.closerNome}` : ""}` : null;
   const ctx = { lead: { nome: lead.nome, empresa: lead.empresa, segmento: lead.segmento }, seuNome, dia, horario, especialista: reuniao?.closerNome };
 
+  const intro = doc ? introducaoRoteiro(doc.conteudo_md) : "";
+  const roteiros = docs.filter((d) => d.modo_ligacao);
   let conteudo = etapa?.md ?? "";
   if (etapa?.chave === "blindar" && bant.quem_conduz === "eu" && noShow) conteudo = secaoDoDocumento(noShow.conteudo_md, "Versão 2") || conteudo;
   if (etapa?.chave === "blindar" && hesitou && noShow) conteudo += `\n\n${secaoDoDocumento(noShow.conteudo_md, "Se o lead hesitar")}`;
@@ -212,9 +214,11 @@ export function ModoLigacao({ leadId, origem, roteiro, empresas }: { leadId: str
           </div>
           <Botao variante="primario" disabled={!whats} onClick={() => whats && window.open(whats, "_blank", "noopener,noreferrer")}><Phone />Ligar no WhatsApp</Botao>
           <span className="num inline-flex items-center gap-1.5 rounded-md border border-line bg-bg-soft px-2.5 py-1.5 text-[13px] font-semibold" aria-label="Tempo de ligação"><Timer className="size-4 text-red" />{cronometro}</span>
-          <div className="w-[230px]">
-            <Selecao aria-label="Roteiro" valor={slug ?? ""} aoMudar={(v) => { void salvar(); setSlug(v); setIndice(0); }} opcoes={docs.filter((d) => d.modo_ligacao).map((d) => ({ valor: d.slug, rotulo: d.titulo }))} />
-          </div>
+          {roteiros.length > 1 ? (
+            <div className="w-[230px]">
+              <Selecao aria-label="Roteiro" valor={slug ?? ""} aoMudar={(v) => { void salvar(); setSlug(v); setIndice(0); }} opcoes={roteiros.map((d) => ({ valor: d.slug, rotulo: d.titulo }))} />
+            </div>
+          ) : doc ? <span className="text-[13px] font-semibold">{doc.titulo}</span> : null}
           <label className="flex items-center gap-2 text-[12px] text-muted">
             Seu nome nos roteiros
             <Entrada className="h-8 w-32" value={seuNome} placeholder="Seu nome" onChange={(e) => { setSeuNome(e.target.value); try { localStorage.setItem(CHAVE_SEU_NOME, e.target.value); } catch { /* ok */ } }} />
@@ -247,8 +251,14 @@ export function ModoLigacao({ leadId, origem, roteiro, empresas }: { leadId: str
                 <Chips rotulo="Quem vai conduzir a reunião?" opcoes={[{ valor: "especialista" as const, rotulo: "Outro especialista" }, { valor: "eu" as const, rotulo: "Eu mesmo" }]} valor={bant.quem_conduz} aoMudar={(v) => definir({ quem_conduz: v })} />
               </div>
             ) : null}
-            {etapa.chave === "direcionamento" && bant.acima_minimo !== undefined ? (
-              <p className="mb-4 rounded-lg border border-red/40 bg-red/5 p-3 text-[13px] font-semibold">Siga o trecho para faturamento {bant.acima_minimo ? "acima" : "abaixo"} do mínimo.</p>
+            {etapa.chave === "posicionamento" && bant.acima_minimo === false ? (
+              <p className="mb-4 rounded-lg border border-red/40 bg-red/5 p-3 text-[13px] font-semibold">Faturamento abaixo do mínimo: siga o trecho "Se o faturamento for abaixo de…".</p>
+            ) : null}
+            {intro ? (
+              <details className="mb-4 rounded-[8px] border border-line bg-bg-soft p-4">
+                <summary className="cursor-pointer text-[13px] font-semibold">Sobre este roteiro</summary>
+                <div className="mt-3"><Markdown md={preencherLigacao(intro, ctx)} cor={empresa?.cor ?? "#F97316"} /></div>
+              </details>
             ) : null}
             <div className="rounded-[8px] border border-line bg-bg-card p-5">
               <Markdown md={preencherLigacao(conteudo, ctx)} cor={empresa?.cor ?? "#F97316"} />
