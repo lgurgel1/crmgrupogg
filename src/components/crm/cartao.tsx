@@ -10,6 +10,8 @@ import type { Empresa } from "@/lib/empresa";
 import { SeloEmpresa } from "@/components/crm/selo-empresa";
 import { InfoCadencia } from "@/components/crm/info-cadencia";
 import { MenuMoverLead } from "@/components/crm/menu-mover-lead";
+import { abrirSeletorRetorno } from "@/lib/fluxo-ligacao";
+import { ETAPAS_COM_RETORNO, valorInicialRetorno } from "@/lib/retorno";
 import { disposicaoSeAplica, pontosDoFaturamento } from "@/lib/crm/pontuacao";
 import { QuadradoCategoria } from "@/components/ui/selo";
 import { dataBr, hoje } from "@/lib/operacao";
@@ -95,6 +97,7 @@ export function Cartao({
           aoIniciar={podeIniciar ? () => aoCadencia("iniciar") : undefined}
           aoRetomar={lead.cadencia_status === "pausada" ? () => aoCadencia("retomar") : undefined}
           aoLigar={() => void navigate({ to: "/ligacao/$leadId", params: { leadId: lead.id } })}
+          aoRetorno={etapa && ETAPAS_COM_RETORNO.includes(etapa.chave) ? () => { const r = lead.acoes_cadencia.find((a) => a.tipo_acao === "retorno"); abrirSeletorRetorno(lead.id, r ? valorInicialRetorno(r.proxima_acao_em, r.retorno_nota) : undefined); } : undefined}
         />
         <AcaoRapida titulo={whats ? "Abrir WhatsApp" : "Lead sem telefone"} desabilitado={!whats} aoClicar={() => { if (whats) window.open(whats, "_blank", "noopener,noreferrer"); }}>
           <WhatsIcone />

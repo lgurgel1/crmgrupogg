@@ -1,5 +1,5 @@
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
-import { ArrowLeftRight, Check, Phone, Play } from "lucide-react";
+import { ArrowLeftRight, CalendarClock, Check, Phone, Play } from "lucide-react";
 import type { Etapa } from "@/lib/crm/tipos";
 import { cn } from "@/lib/utils";
 
@@ -10,6 +10,7 @@ export function MenuMoverLead({
   aoIniciar,
   aoRetomar,
   aoLigar,
+  aoRetorno,
   titulo = "Mover lead de etapa",
   className,
 }: {
@@ -19,6 +20,7 @@ export function MenuMoverLead({
   aoIniciar?: () => void;
   aoRetomar?: () => void;
   aoLigar?: () => void;
+  aoRetorno?: () => void;
   titulo?: string;
   className?: string;
 }) {
@@ -47,11 +49,18 @@ export function MenuMoverLead({
           onClick={(event) => event.stopPropagation()}
           className="z-[90] min-w-[190px] rounded-lg border border-line bg-bg-card p-1 shadow-2xl"
         >
-          {aoLigar ? (
+          {aoLigar || aoRetorno ? (
             <>
-              <DropdownMenu.Item onSelect={aoLigar} className="flex cursor-pointer items-center gap-2 rounded-md px-2.5 py-2 text-[12px] font-semibold text-text outline-none focus:bg-bg-soft">
-                <Phone className="size-3.5 text-red" /> Iniciar ligação
-              </DropdownMenu.Item>
+              {aoRetorno ? (
+                <DropdownMenu.Item onSelect={aoRetorno} className="flex cursor-pointer items-center gap-2 rounded-md px-2.5 py-2 text-[12px] font-semibold text-text outline-none focus:bg-bg-soft">
+                  <CalendarClock className="size-3.5 text-red" /> Agendar retorno
+                </DropdownMenu.Item>
+              ) : null}
+              {aoLigar ? (
+                <DropdownMenu.Item onSelect={aoLigar} className="flex cursor-pointer items-center gap-2 rounded-md px-2.5 py-2 text-[12px] font-semibold text-text outline-none focus:bg-bg-soft">
+                  <Phone className="size-3.5 text-red" /> Iniciar ligação
+                </DropdownMenu.Item>
+              ) : null}
               <DropdownMenu.Separator className="my-1 h-px bg-line" />
             </>
           ) : null}

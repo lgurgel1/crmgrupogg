@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
 import * as Tabs from "@radix-ui/react-tabs";
-import { Loader2, Phone, PhoneOff, Plus, Trash2, X } from "lucide-react";
+import { CalendarClock, Loader2, Phone, PhoneOff, Plus, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 import { supabaseBrowser } from "@/lib/supabase/client";
 import { corDaCategoria, rotuloDisposicao } from "@/lib/funil";
@@ -25,6 +25,8 @@ import { dataBr, dataHoraBr } from "@/lib/operacao";
 import { CampoAutosave } from "@/components/crm/campo-autosave";
 import { PlaybookDaEtapa } from "@/components/playbook/playbook-da-etapa";
 import { QualificacaoLigacao } from "@/components/ligacao/qualificacao-ligacao";
+import { abrirResultadoLigacao, abrirSeletorRetorno } from "@/lib/fluxo-ligacao";
+import { ETAPAS_COM_RETORNO, partesFortaleza, textoRetornoCurto, valorInicialRetorno } from "@/lib/retorno";
 import {
   arrobaInstagram,
   chaveBusca,
@@ -134,6 +136,8 @@ export function PainelLead({
         )
         .slice(0, 6)
     : [];
+  const retornoAtual = lead.acoes_cadencia?.find((a) => a.tipo_acao === "retorno") ?? null;
+  const podeRetorno = Boolean(etapa && ETAPAS_COM_RETORNO.includes(etapa.chave));
   const whats = linkWhatsApp(lead.telefone);
   const insta = linkInstagram(lead.instagram);
 
@@ -146,12 +150,19 @@ export function PainelLead({
     if (!lead) return;
     setRegistrando(true);
 
-    const { error } = await supabaseBrowser().from("ligacoes_lustro").insert({
-      lead_id: lead.id,
-      atendeu,
-      descricao: descricaoLigacao.trim() || null,
-      closer_id: lead.closer_id,
-    });
+    // atendida passa pela cadência (registra a ligação e move a etapa); depois o resultado é obrigatório
+    const { error } = atendeu
+      ? await supabaseBrowser().rpc("cadencia_registrar_ligacao", {
+          p_lead_id: lead.id,
+          p_atendeu: true,
+          ...(descricaoLigacao.trim() ? { p_descricao: descricaoLigacao.trim() } : {}),
+        })
+      : await supabaseBrowser().from("ligacoes_lustro").insert({
+          lead_id: lead.id,
+          atendeu,
+          descricao: descricaoLigacao.trim() || null,
+          closer_id: lead.closer_id,
+        });
 
     if (error) {
       setRegistrando(false);
@@ -171,7 +182,16 @@ export function PainelLead({
     setDescricaoLigacao("");
     setRegistrando(false);
     await aoRecarregar(lead.id);
-    toast.success(atendeu ? "Ligação atendida registrada." : "Tentativa registrada.");
+    if (atendeu) abrirResultadoLigacao(lead.id);
+    else toast.success("Tentativa registrada.");
+  }
+
+  async function removerRetorno() {
+    if (!lead) return;
+    const { error } = await supabaseBrowser().rpc("cadencia_finalizar_acompanhamento", { p_lead_id: lead.id });
+    if (error) { toast.error("Não foi possível remover o retorno.", { description: error.message }); return; }
+    toast.success("Retorno removido.");
+    await aoRecarregar(lead.id);
   }
 
   async function aplicarEtiqueta(etiquetaId: string) {
@@ -303,7 +323,20 @@ export function PainelLead({
           </div>
 
           {/* faixa de destaque */}
-          <div className="px-5 pt-4">
+          <div className="space-y-3 px-5 pt-4">
+            {retornoAtual?.proxima_acao_em ? (
+              <div className="flex items-center gap-3 rounded-[8px] border border-red/40 bg-red/5 px-4 py-3">
+                <CalendarClock className="size-5 shrink-0 text-red" />
+                <p className="min-w-0 flex-1 text-[13px] font-semibold">
+                  Próximo contato: {(() => { const p = partesFortaleza(retornoAtual.proxima_acao_em); return textoRetornoCurto(p.data, p.hora); })()}
+                  {retornoAtual.retorno_nota ? <span className="font-normal text-muted"> · {retornoAtual.retorno_nota}</span> : null}
+                </p>
+                <Botao tamanho="sm" onClick={() => abrirSeletorRetorno(lead.id, valorInicialRetorno(retornoAtual.proxima_acao_em, retornoAtual.retorno_nota))}>Alterar</Botao>
+                <Botao tamanho="sm" variante="fantasma" onClick={() => void removerRetorno()}>Remover</Botao>
+              </div>
+            ) : podeRetorno ? (
+              <Botao tamanho="sm" className="w-full" onClick={() => abrirSeletorRetorno(lead.id)}><CalendarClock />Agendar retorno</Botao>
+            ) : null}
             <div className="rounded-[8px] border border-[rgba(34,197,94,0.28)] bg-[rgba(34,197,94,0.05)] px-4 py-3">
               <p className="label-secao">Faturamento mensal</p>
               <p className="num font-display mt-1 text-[26px] leading-none font-bold">

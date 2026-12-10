@@ -8,6 +8,8 @@ import {
   type FilaCadencia,
 } from "@/lib/cadencia";
 import { abrirPainelCadencia } from "@/lib/painel-cadencia";
+import { abrirSeletorRetorno } from "@/lib/fluxo-ligacao";
+import { valorInicialRetorno } from "@/lib/retorno";
 import { Botao } from "@/components/ui/botao";
 import { cn } from "@/lib/utils";
 
@@ -55,9 +57,11 @@ export function InfoCadencia({
       ) : null}
 
       {retorno ? (
-        <p className={cn("text-[10px] leading-relaxed", proxima?.vencido ? "font-semibold text-red" : "text-muted")}>
+        <button type="button" title="Alterar retorno"
+          onClick={() => abrirSeletorRetorno(lead.id, valorInicialRetorno(retorno.proxima_acao_em, retorno.retorno_nota))}
+          className={cn("block text-left text-[10px] leading-relaxed underline-offset-2 hover:underline", proxima?.vencido ? "font-semibold text-red" : "text-muted hover:text-text")}>
           Retorno · {retorno.retorno_nota || "Retomar conversa"}{proxima ? ` · ${proxima.texto}` : ""}
-        </p>
+        </button>
       ) : null}
 
       {etapa?.chave === "reuniao_agendada" && lead.reuniao_atual ? (

@@ -15,9 +15,10 @@ import { dataBr, dataHoraBr, horaBr } from "@/lib/operacao";
 import { formatarTelefone } from "@/lib/utils";
 import type { Etapa, ReuniaoResumo } from "@/lib/crm/tipos";
 import { Botao } from "@/components/ui/botao";
-import { AreaTexto, Entrada } from "@/components/ui/campo";
+import { AreaTexto } from "@/components/ui/campo";
 import { Selecao } from "@/components/ui/selecao";
 import { PlaybookDaEtapa } from "@/components/playbook/playbook-da-etapa";
+import { abrirResultadoLigacao, abrirSeletorRetorno } from "@/lib/fluxo-ligacao";
 
 type LeadResumo = {
   id: string;
@@ -58,9 +59,6 @@ export function PainelCadencia({
   const [concluido, setConcluido] = useState(false);
   const [carregando, setCarregando] = useState(false);
   const [processando, setProcessando] = useState(false);
-  const [atalhoRetorno, setAtalhoRetorno] = useState("amanha");
-  const [dataRetorno, setDataRetorno] = useState("");
-  const [notaRetorno, setNotaRetorno] = useState("");
 
   const carregar = useCallback(async () => {
     if (!leadId) return;
@@ -115,10 +113,9 @@ export function PainelCadencia({
       });
       if (error) throw error;
       if (respondeu) {
-        setAtendeu(true);
-        toast.success(tipoAcao === "retorno" ? "Retorno atendido. Defina o próximo passo." : "Lead em Contatado. Defina o próximo passo.");
-        await carregar();
-        setProximoPasso(true);
+        // o resultado da ligação é obrigatório: abre "Como terminou a ligação?"
+        aoFechar();
+        abrirResultadoLigacao(leadId);
       } else if (tipoAcao === "retorno") {
         toast.success("Sem resposta. Reagendado para daqui 2 h");
         await carregar();
@@ -183,26 +180,6 @@ export function PainelCadencia({
       await carregar();
     } catch (erro) {
       toast.error("Não foi possível adiar.", { description: erro instanceof Error ? erro.message : "Tente novamente." });
-    } finally { setProcessando(false); }
-  }
-
-  async function agendarRetorno() {
-    if (!leadId || processando) return;
-    const quando = horarioRetorno(atalhoRetorno, dataRetorno);
-    if (!quando) { toast.error("Escolha uma data e hora válidas."); return; }
-    setProcessando(true);
-    try {
-      const { error } = await supabaseBrowser().rpc("cadencia_agendar_retorno", {
-        p_lead_id: leadId,
-        p_quando: quando,
-        p_nota: notaRetorno.trim() || undefined,
-      });
-      if (error) throw error;
-      toast.success(`Retorno agendado para ${formatarHorarioAcao(quando)}.`);
-      setProximoPasso(false);
-      await carregar();
-    } catch (erro) {
-      toast.error("Não foi possível agendar o retorno.", { description: erro instanceof Error ? erro.message : "Tente novamente." });
     } finally { setProcessando(false); }
   }
 
@@ -300,9 +277,8 @@ export function PainelCadencia({
                 </Link>
               ) : null}
               <BlocoProximoPasso
-                leadId={leadId} processando={processando} atalho={atalhoRetorno} data={dataRetorno} nota={notaRetorno}
-                aoAtalho={setAtalhoRetorno} aoData={setDataRetorno} aoNota={setNotaRetorno}
-                aoAgendarReuniao={() => aoAgendar(leadId)} aoAgendarRetorno={() => void agendarRetorno()}
+                leadId={leadId} processando={processando}
+                aoAgendarReuniao={() => aoAgendar(leadId)} aoAgendarRetorno={() => { aoFechar(); abrirSeletorRetorno(leadId); }}
                 aoMover={aoMover ? (chave) => aoMover(leadId, chave) : undefined} opcoesMover={opcoesMover}
                 aoFinalizar={() => void finalizarAcompanhamento()}
               />
@@ -385,17 +361,10 @@ export function PainelCadencia({
 }
 
 function BlocoProximoPasso({
-  processando, atalho, data, nota, aoAtalho, aoData, aoNota,
-  aoAgendarReuniao, aoAgendarRetorno, aoMover, opcoesMover, aoFinalizar,
+  processando, aoAgendarReuniao, aoAgendarRetorno, aoMover, opcoesMover, aoFinalizar,
 }: {
   leadId: string;
   processando: boolean;
-  atalho: string;
-  data: string;
-  nota: string;
-  aoAtalho: (valor: string) => void;
-  aoData: (valor: string) => void;
-  aoNota: (valor: string) => void;
   aoAgendarReuniao: () => void;
   aoAgendarRetorno: () => void;
   aoMover?: (chave: string) => void;
@@ -406,13 +375,7 @@ function BlocoProximoPasso({
     <section className="space-y-4 rounded-lg border border-ok/30 bg-ok/5 p-4">
       <p className="flex items-center gap-2 text-[13px] font-semibold text-ok"><CheckCircle2 className="size-4" />Próximo passo</p>
       <Botao className="w-full" variante="primario" onClick={aoAgendarReuniao}><CalendarDays />Agendar reunião</Botao>
-      <div className="rounded-lg border border-line bg-bg-card p-3">
-        <p className="label-secao mb-3">Agendar retorno</p>
-        <Selecao valor={atalho} aoMudar={aoAtalho} aria-label="Atalho do retorno" opcoes={[{ valor: "2h", rotulo: "Em 2 h" }, { valor: "amanha", rotulo: "Amanhã 9h" }, { valor: "2dias", rotulo: "Em 2 dias 9h" }, { valor: "segunda", rotulo: "Próxima segunda 9h" }, { valor: "custom", rotulo: "Escolher data e hora" }]} />
-        {atalho === "custom" ? <Entrada aria-label="Data e hora do retorno" type="datetime-local" className="mt-2" value={data} onChange={(event) => aoData(event.target.value)} /> : null}
-        <AreaTexto aria-label="Nota do retorno" rows={2} className="mt-2" value={nota} onChange={(event) => aoNota(event.target.value)} placeholder="Nota do retorno, opcional" />
-        <Botao className="mt-2 w-full" disabled={processando} onClick={aoAgendarRetorno}><Phone />Agendar retorno</Botao>
-      </div>
+      <Botao className="w-full" disabled={processando} onClick={aoAgendarRetorno}><Phone />Agendar retorno</Botao>
       {aoMover ? <Selecao valor="" aoMudar={aoMover} placeholder="Mover para…" aria-label="Mover para a próxima etapa" opcoes={opcoesMover} /> : null}
       <Botao variante="fantasma" className="w-full" disabled={processando} onClick={aoFinalizar}>Sem próximo contato</Botao>
     </section>

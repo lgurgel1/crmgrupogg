@@ -10,6 +10,7 @@ import { useEmpresaId, type Empresa } from "@/lib/empresa";
 import { usarFilaCadencia, usarNotificacoesCadencia } from "@/lib/usar-fila-cadencia";
 import { fecharPainelCadencia, useLeadCadenciaAberto } from "@/lib/painel-cadencia";
 import { PainelCadencia } from "@/components/crm/painel-cadencia";
+import { FluxoLigacao } from "@/components/cadencia/fluxo-ligacao";
 
 export function Casca({
   email,
@@ -68,6 +69,7 @@ export function Casca({
           router.push(`/crm?lead=${id}&mover=${chave}`);
         }}
       />
+      <FluxoLigacao />
     </div>
   );
 }

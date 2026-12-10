@@ -14,6 +14,8 @@ const { rpc, single, order, eq, select, from, abrir, toastSuccess, toastError } 
 
 vi.mock("@/lib/supabase/client", () => ({ supabaseBrowser: () => ({ rpc, from }) }));
 vi.mock("sonner", () => ({ toast: { success: toastSuccess, error: toastError } }));
+const { abrirResultado } = vi.hoisted(() => ({ abrirResultado: vi.fn() }));
+vi.mock("@/lib/fluxo-ligacao", () => ({ abrirResultadoLigacao: abrirResultado, abrirSeletorRetorno: vi.fn() }));
 vi.mock("@tanstack/react-router", () => ({ Link: ({ children, onClick }: { children: React.ReactNode; onClick?: () => void }) => <a href="#roteiro" onClick={onClick}>{children}</a> }));
 
 const lead = { id: "lead-teste", nome: "Teste", empresa: "Empresa teste", telefone: "5511999999999", instagram: null, funil_id: "funil", etapa_id: "novo" };
@@ -49,7 +51,8 @@ beforeEach(() => {
 describe("painel Executar passo", () => {
   it("faz Não atendeu → WhatsApp → Feito → passo 2 → Atendeu", async () => {
     const agendar = vi.fn();
-    render(<PainelCadencia leadId="lead-teste" aoFechar={vi.fn()} aoAgendar={agendar} />);
+    const fechar = vi.fn();
+    render(<PainelCadencia leadId="lead-teste" aoFechar={fechar} aoAgendar={agendar} />);
 
     await screen.findByText("Dia 1 · Passo 1 de 9 · 1ª ação");
     fireEvent.click(screen.getByRole("button", { name: "Não atendeu" }));
@@ -65,11 +68,9 @@ describe("painel Executar passo", () => {
     expect(toastSuccess).toHaveBeenCalledWith(expect.stringMatching(/^Próximo: 2ª ação · /));
 
     fireEvent.click(screen.getByRole("button", { name: "Atendeu" }));
-    await screen.findByText("Próximo passo");
-    expect(screen.getByText("Abrir roteiro da ligação")).toBeTruthy();
+    await vi.waitFor(() => expect(abrirResultado).toHaveBeenCalledWith("lead-teste"));
     expect(rpc).toHaveBeenCalledWith("cadencia_registrar_ligacao", expect.objectContaining({ p_atendeu: true }));
-    fireEvent.click(screen.getByRole("button", { name: "Agendar reunião" }));
-    expect(agendar).toHaveBeenCalledWith("lead-teste");
+    expect(fechar).toHaveBeenCalled();
     expect(toastError).not.toHaveBeenCalled();
   });
 });

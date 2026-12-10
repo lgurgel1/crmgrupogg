@@ -11,7 +11,7 @@ import type { Json } from "@/types/database";
 import type { DocPlaybook } from "@/lib/playbook";
 import { carregarDocumentosLigacao } from "@/lib/playbook-dados";
 import {
-  dividirEtapas, faixaInicial, gerarResumo, horarioRetorno, lerBant, preencherLigacao, secaoDoDocumento, type Bant,
+  dividirEtapas, faixaInicial, gerarResumo, lerBant, preencherLigacao, secaoDoDocumento, type Bant,
 } from "@/lib/modo-ligacao";
 import { MOTIVOS_PERDA } from "@/lib/funil";
 import { linkWhatsApp, cn, formatarTelefone } from "@/lib/utils";
@@ -23,6 +23,8 @@ import { Botao } from "@/components/ui/botao";
 import { AreaTexto, Entrada } from "@/components/ui/campo";
 import { Selecao } from "@/components/ui/selecao";
 import { Dialogo } from "@/components/ui/dialogo";
+import { CamposRetorno, salvarRetorno } from "@/components/cadencia/retorno";
+import type { ValorRetorno } from "@/lib/retorno";
 
 const CHAVE_SEU_NOME = "gg-seu-nome-roteiros";
 const SLUG_NO_SHOW = "evitar-no-show";
@@ -288,9 +290,12 @@ export function ModoLigacao({ leadId, origem, roteiro, empresas }: { leadId: str
               const r = await db.rpc("cadencia_registrar_ligacao", { p_lead_id: leadId, p_atendeu: true, p_descricao: "Ligação pelo Modo ligação" });
               if (r.error) { toast.error("Não foi possível registrar a ligação.", { description: r.error.message }); return false; }
             }
-            const r = resultado === "retorno"
-              ? await db.rpc("cadencia_agendar_retorno", { p_lead_id: leadId, p_quando: extra.quando ?? new Date().toISOString(), ...(extra.nota ? { p_nota: extra.nota } : {}) })
-              : resultado === "sem_interesse"
+            if (resultado === "retorno") {
+              if (!extra.retorno || !(await salvarRetorno(leadId, extra.retorno))) return false;
+              void navigate({ to: "/crm" });
+              return true;
+            }
+            const r = resultado === "sem_interesse"
                 ? await db.rpc("mover_lead_etapa", { p_lead_id: leadId, p_etapa_chave: "perdido", p_motivo: extra.motivo ?? "" })
                 : resultado === "nao_qualificado"
                   ? await db.rpc("mover_lead_etapa", { p_lead_id: leadId, p_etapa_chave: "futuro_contato", ...(extra.data ? { p_proximo_contato: extra.data } : {}) })
@@ -324,7 +329,7 @@ function Tela({ children }: { children: React.ReactNode }) {
   return createPortal(<div className="fixed inset-0 z-40 flex flex-col overflow-y-auto bg-bg">{children}</div>, document.body);
 }
 
-type Extra = { quando?: string; nota?: string; motivo?: string; data?: string };
+type Extra = { retorno?: ValorRetorno; motivo?: string; data?: string };
 
 function DialogoEncerrar({ inicial, temReuniao, resumoInicial, aoCancelar, aoSalvar }: {
   inicial: Resultado | null;
@@ -335,9 +340,7 @@ function DialogoEncerrar({ inicial, temReuniao, resumoInicial, aoCancelar, aoSal
 }) {
   const [resultado, setResultado] = useState<Resultado | null>(inicial ?? (temReuniao ? "reuniao" : null));
   const [resumo, setResumo] = useState(resumoInicial);
-  const [atalho, setAtalho] = useState<"2h" | "amanha" | "2dias" | "outro">("2h");
-  const [quandoOutro, setQuandoOutro] = useState("");
-  const [nota, setNota] = useState("");
+  const [retorno, setRetorno] = useState<ValorRetorno>({ data: "", hora: "", nota: "" });
   const [motivo, setMotivo] = useState("");
   const [data, setData] = useState("");
   const [salvando, setSalvando] = useState(false);
@@ -348,13 +351,12 @@ function DialogoEncerrar({ inicial, temReuniao, resumoInicial, aoCancelar, aoSal
     { valor: "sem_interesse", rotulo: "Sem interesse" },
     { valor: "nao_qualificado", rotulo: "Não qualificado agora" },
   ];
-  const quando = atalho === "outro" ? (quandoOutro ? new Date(`${quandoOutro}:00-03:00`).toISOString() : "") : horarioRetorno(atalho).toISOString();
-  const valido = resultado !== null && (resultado !== "sem_interesse" || motivo.trim() !== "") && (resultado !== "retorno" || quando !== "");
+  const valido = resultado !== null && (resultado !== "sem_interesse" || motivo.trim() !== "") && (resultado !== "retorno" || (retorno.data !== "" && retorno.hora !== ""));
 
   async function salvar() {
     if (!resultado || !valido) return;
     setSalvando(true);
-    const ok = await aoSalvar(resultado, resumo.trim(), { quando, nota: nota.trim(), motivo: motivo.trim(), data });
+    const ok = await aoSalvar(resultado, resumo.trim(), { retorno, motivo: motivo.trim(), data });
     if (!ok) setSalvando(false);
   }
 
@@ -364,10 +366,9 @@ function DialogoEncerrar({ inicial, temReuniao, resumoInicial, aoCancelar, aoSal
       <div className="space-y-4">
         <Chips rotulo="Resultado" opcoes={opcoes} valor={resultado ?? undefined} aoMudar={setResultado} />
         {resultado === "retorno" ? (
-          <div className="space-y-3 rounded-lg border border-line bg-bg-soft p-3">
-            <Chips rotulo="Quando retornar" opcoes={[{ valor: "2h" as const, rotulo: "Em 2 horas" }, { valor: "amanha" as const, rotulo: "Amanhã 9h" }, { valor: "2dias" as const, rotulo: "Em 2 dias" }, { valor: "outro" as const, rotulo: "Outro horário" }]} valor={atalho} aoMudar={setAtalho} />
-            {atalho === "outro" ? <Entrada type="datetime-local" aria-label="Data e hora do retorno" value={quandoOutro} onChange={(e) => setQuandoOutro(e.target.value)} /> : null}
-            <Entrada aria-label="Nota do retorno" placeholder="Nota, ex.: ligar depois do almoço" value={nota} onChange={(e) => setNota(e.target.value)} />
+          <div className="rounded-lg border border-line bg-bg-soft p-3">
+            <p className="mb-3 text-[13px] font-semibold">Quando ligar de novo?</p>
+            <CamposRetorno valor={retorno} aoMudar={setRetorno} />
           </div>
         ) : null}
         {resultado === "sem_interesse" ? (
