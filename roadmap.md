@@ -1,4 +1,5 @@
 # Roadmap Grupo GG
+- [x] Parte 6: Modo ligação, playbook fiel ao documento, qualificação no lead e selo Blindada
 - [x] Parte 4: formatadores únicos de tempo, ação e horário em America/Fortaleza
 - [x] Parte 4: cards e lista com fila completa, reunião, retorno e ações de cadência
 - [x] Parte 4: fila unificada com quatro tipos de ação, realtime e notificações

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { useNavigate } from "@tanstack/react-router";
 import * as Dialog from "@radix-ui/react-dialog";
 import { ArrowLeft, ArrowRight, Loader2, Phone, PhoneOff, Timer, X } from "lucide-react";
@@ -319,7 +320,8 @@ export function ModoLigacao({ leadId, origem, roteiro, empresas }: { leadId: str
 }
 
 function Tela({ children }: { children: React.ReactNode }) {
-  return <div className="fixed inset-0 z-40 flex flex-col overflow-y-auto bg-bg">{children}</div>;
+  // portal: a tela do painel tem animação (transform), que prenderia o "fixed" dentro dela
+  return createPortal(<div className="fixed inset-0 z-40 flex flex-col overflow-y-auto bg-bg">{children}</div>, document.body);
 }
 
 type Extra = { quando?: string; nota?: string; motivo?: string; data?: string };
