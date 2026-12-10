@@ -1342,6 +1342,63 @@ export type Database = {
           },
         ]
       }
+      playbook_documentos: {
+        Row: {
+          ativo: boolean
+          atualizado_em: string
+          atualizado_por: string | null
+          categoria: string
+          conteudo_md: string
+          criado_em: string
+          descricao: string | null
+          etapas_chaves: string[]
+          id: string
+          ordem: number
+          organizacao_id: string
+          slug: string
+          titulo: string
+        }
+        ComputedFields: never
+        Insert: {
+          ativo?: boolean
+          atualizado_em?: string
+          atualizado_por?: string | null
+          categoria: string
+          conteudo_md?: string
+          criado_em?: string
+          descricao?: string | null
+          etapas_chaves?: string[]
+          id?: string
+          ordem?: number
+          organizacao_id: string
+          slug: string
+          titulo: string
+        }
+        Update: {
+          ativo?: boolean
+          atualizado_em?: string
+          atualizado_por?: string | null
+          categoria?: string
+          conteudo_md?: string
+          criado_em?: string
+          descricao?: string | null
+          etapas_chaves?: string[]
+          id?: string
+          ordem?: number
+          organizacao_id?: string
+          slug?: string
+          titulo?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "playbook_documentos_organizacao_id_fkey"
+            columns: ["organizacao_id"]
+            isOneToOne: false
+            referencedRelation: "gg_organizacoes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       propostas_lustro: {
         Row: {
           atualizado_em: string
