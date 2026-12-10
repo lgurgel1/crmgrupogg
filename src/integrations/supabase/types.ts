@@ -1863,6 +1863,15 @@ export type Database = {
         Args: { p_lead_id: string; p_nota?: string; p_quando: string }
         Returns: Json
       }
+      cadencia_agendar_retorno_local: {
+        Args: {
+          p_data: string
+          p_hora: string
+          p_lead_id: string
+          p_nota?: string
+        }
+        Returns: Json
+      }
       cadencia_calcular_horario: {
         Args: {
           p_base: string
