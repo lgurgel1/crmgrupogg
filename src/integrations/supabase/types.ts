@@ -1010,6 +1010,7 @@ export type Database = {
           ad_name: string | null
           adset_name: string | null
           atualizado_em: string
+          bant: NonNullable<Json>
           briefing_closer: string | null
           cadencia_id: string | null
           cadencia_iniciada_em: string | null
@@ -1063,6 +1064,7 @@ export type Database = {
           ad_name?: string | null
           adset_name?: string | null
           atualizado_em?: string
+          bant?: NonNullable<Json>
           briefing_closer?: string | null
           cadencia_id?: string | null
           cadencia_iniciada_em?: string | null
@@ -1115,6 +1117,7 @@ export type Database = {
           ad_name?: string | null
           adset_name?: string | null
           atualizado_em?: string
+          bant?: NonNullable<Json>
           briefing_closer?: string | null
           cadencia_id?: string | null
           cadencia_iniciada_em?: string | null
@@ -1353,6 +1356,7 @@ export type Database = {
           descricao: string | null
           etapas_chaves: string[]
           id: string
+          modo_ligacao: boolean
           ordem: number
           organizacao_id: string
           slug: string
@@ -1369,6 +1373,7 @@ export type Database = {
           descricao?: string | null
           etapas_chaves?: string[]
           id?: string
+          modo_ligacao?: boolean
           ordem?: number
           organizacao_id: string
           slug: string
@@ -1384,6 +1389,7 @@ export type Database = {
           descricao?: string | null
           etapas_chaves?: string[]
           id?: string
+          modo_ligacao?: boolean
           ordem?: number
           organizacao_id?: string
           slug?: string
@@ -1874,6 +1880,7 @@ export type Database = {
           ad_name: string | null
           adset_name: string | null
           atualizado_em: string
+          bant: NonNullable<Json>
           briefing_closer: string | null
           cadencia_id: string | null
           cadencia_iniciada_em: string | null
@@ -2049,6 +2056,10 @@ export type Database = {
           p_notas?: string
         }
         Returns: undefined
+      }
+      salvar_qualificacao_lustro: {
+        Args: { p_bant: Json; p_lead_id: string; p_resumo?: string }
+        Returns: Json
       }
     }
     Enums: {
