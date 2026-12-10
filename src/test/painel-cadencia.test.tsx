@@ -14,6 +14,7 @@ const { rpc, single, order, eq, select, from, abrir, toastSuccess, toastError } 
 
 vi.mock("@/lib/supabase/client", () => ({ supabaseBrowser: () => ({ rpc, from }) }));
 vi.mock("sonner", () => ({ toast: { success: toastSuccess, error: toastError } }));
+vi.mock("@tanstack/react-router", () => ({ Link: ({ children, onClick }: { children: React.ReactNode; onClick?: () => void }) => <a href="#roteiro" onClick={onClick}>{children}</a> }));
 
 const lead = { id: "lead-teste", nome: "Teste", empresa: "Empresa teste", telefone: "5511999999999", instagram: null, funil_id: "funil", etapa_id: "novo" };
 const etapas = [
@@ -65,6 +66,7 @@ describe("painel Executar passo", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Atendeu" }));
     await screen.findByText("Próximo passo");
+    expect(screen.getByText("Abrir roteiro da ligação")).toBeTruthy();
     expect(rpc).toHaveBeenCalledWith("cadencia_registrar_ligacao", expect.objectContaining({ p_atendeu: true }));
     fireEvent.click(screen.getByRole("button", { name: "Agendar reunião" }));
     expect(agendar).toHaveBeenCalledWith("lead-teste");

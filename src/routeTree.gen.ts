@@ -23,6 +23,7 @@ import { Route as AppMetricasRouteImport } from './routes/_app/metricas'
 import { Route as AppFinanceiroIndexRouteImport } from './routes/_app/financeiro.index'
 import { Route as AppFinanceiroDespesasRouteImport } from './routes/_app/financeiro.despesas'
 import { Route as AppFinanceiroReceitasRouteImport } from './routes/_app/financeiro.receitas'
+import { Route as AppLigacaoLeadIdRouteImport } from './routes/_app/ligacao.$leadId'
 import { Route as AppMetasComercialRouteImport } from './routes/_app/metas/comercial'
 import { Route as AppMetasFinanceiroRouteImport } from './routes/_app/metas/financeiro'
 import { Route as AppMetasMarketingRouteImport } from './routes/_app/metas/marketing'
@@ -104,6 +105,11 @@ const AppFinanceiroDespesasRoute = AppFinanceiroDespesasRouteImport.update({
 const AppFinanceiroReceitasRoute = AppFinanceiroReceitasRouteImport.update({
   id: '/financeiro/receitas',
   path: '/financeiro/receitas',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppLigacaoLeadIdRoute = AppLigacaoLeadIdRouteImport.update({
+  id: '/ligacao/$leadId',
+  path: '/ligacao/$leadId',
   getParentRoute: () => AppRoute,
 } as any)
 const AppMetasComercialRoute = AppMetasComercialRouteImport.update({
@@ -188,6 +194,7 @@ export interface FileRoutesByFullPath {
   '/metricas': typeof AppMetricasRoute
   '/financeiro/despesas': typeof AppFinanceiroDespesasRoute
   '/financeiro/receitas': typeof AppFinanceiroReceitasRoute
+  '/ligacao/$leadId': typeof AppLigacaoLeadIdRoute
   '/metas/comercial': typeof AppMetasComercialRoute
   '/metas/financeiro': typeof AppMetasFinanceiroRoute
   '/metas/marketing': typeof AppMetasMarketingRoute
@@ -216,6 +223,7 @@ export interface FileRoutesByTo {
   '/': typeof AppIndexRoute
   '/financeiro/despesas': typeof AppFinanceiroDespesasRoute
   '/financeiro/receitas': typeof AppFinanceiroReceitasRoute
+  '/ligacao/$leadId': typeof AppLigacaoLeadIdRoute
   '/metas/comercial': typeof AppMetasComercialRoute
   '/metas/financeiro': typeof AppMetasFinanceiroRoute
   '/metas/marketing': typeof AppMetasMarketingRoute
@@ -246,6 +254,7 @@ export interface FileRoutesById {
   '/_app/': typeof AppIndexRoute
   '/_app/financeiro/despesas': typeof AppFinanceiroDespesasRoute
   '/_app/financeiro/receitas': typeof AppFinanceiroReceitasRoute
+  '/_app/ligacao/$leadId': typeof AppLigacaoLeadIdRoute
   '/_app/metas/comercial': typeof AppMetasComercialRoute
   '/_app/metas/financeiro': typeof AppMetasFinanceiroRoute
   '/_app/metas/marketing': typeof AppMetasMarketingRoute
@@ -276,6 +285,7 @@ export interface FileRouteTypes {
     | '/metricas'
     | '/financeiro/despesas'
     | '/financeiro/receitas'
+    | '/ligacao/$leadId'
     | '/metas/comercial'
     | '/metas/financeiro'
     | '/metas/marketing'
@@ -304,6 +314,7 @@ export interface FileRouteTypes {
     | '/'
     | '/financeiro/despesas'
     | '/financeiro/receitas'
+    | '/ligacao/$leadId'
     | '/metas/comercial'
     | '/metas/financeiro'
     | '/metas/marketing'
@@ -333,6 +344,7 @@ export interface FileRouteTypes {
     | '/_app/'
     | '/_app/financeiro/despesas'
     | '/_app/financeiro/receitas'
+    | '/_app/ligacao/$leadId'
     | '/_app/metas/comercial'
     | '/_app/metas/financeiro'
     | '/_app/metas/marketing'
@@ -456,6 +468,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppFinanceiroReceitasRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/ligacao/$leadId': {
+      id: '/_app/ligacao/$leadId'
+      path: '/ligacao/$leadId'
+      fullPath: '/ligacao/$leadId'
+      preLoaderRoute: typeof AppLigacaoLeadIdRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/metas/comercial': {
       id: '/_app/metas/comercial'
       path: '/metas/comercial'
@@ -562,6 +581,7 @@ interface AppRouteChildren {
   AppIndexRoute: typeof AppIndexRoute
   AppFinanceiroDespesasRoute: typeof AppFinanceiroDespesasRoute
   AppFinanceiroReceitasRoute: typeof AppFinanceiroReceitasRoute
+  AppLigacaoLeadIdRoute: typeof AppLigacaoLeadIdRoute
   AppMetasComercialRoute: typeof AppMetasComercialRoute
   AppMetasFinanceiroRoute: typeof AppMetasFinanceiroRoute
   AppMetasMarketingRoute: typeof AppMetasMarketingRoute
@@ -588,6 +608,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppIndexRoute: AppIndexRoute,
   AppFinanceiroDespesasRoute: AppFinanceiroDespesasRoute,
   AppFinanceiroReceitasRoute: AppFinanceiroReceitasRoute,
+  AppLigacaoLeadIdRoute: AppLigacaoLeadIdRoute,
   AppMetasComercialRoute: AppMetasComercialRoute,
   AppMetasFinanceiroRoute: AppMetasFinanceiroRoute,
   AppMetasMarketingRoute: AppMetasMarketingRoute,

@@ -25,6 +25,7 @@ export type DocPlaybook = {
   conteudo_md: string;
   ativo: boolean;
   atualizado_em: string;
+  modo_ligacao: boolean;
 };
 
 /** minúsculas e sem acentos, para comparar textos */

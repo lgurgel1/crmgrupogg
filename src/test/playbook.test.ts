@@ -3,7 +3,7 @@ import { buscarNoPlaybook, extrairTitulos, gerarSlug, preencherScript, textoDoSc
 
 const doc = (p: Partial<DocPlaybook>): DocPlaybook => ({
   id: "1", organizacao_id: "o", slug: "s", titulo: "T", descricao: null, categoria: "ligacao", ordem: 0,
-  etapas_chaves: [], conteudo_md: "", ativo: true, atualizado_em: "2026-12-10T12:00:00Z", ...p,
+  etapas_chaves: [], conteudo_md: "", ativo: true, atualizado_em: "2026-12-10T12:00:00Z", modo_ligacao: false, ...p,
 });
 
 describe("playbook", () => {

@@ -1,7 +1,9 @@
 import { useRef, useState } from "react";
+import { useNavigate } from "@tanstack/react-router";
+import { reuniaoBlindada } from "@/lib/modo-ligacao";
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { CalendarPlus, MessageSquarePlus, Phone } from "lucide-react";
+import { CalendarPlus, MessageSquarePlus, Phone, ShieldCheck } from "lucide-react";
 import { COR_NIVEL, corDaCategoria, envelhecimento, rotuloDisposicao, textoEnvelhecimento } from "@/lib/funil";
 import type { Etapa, Faixa, LeadCompleto, Regra } from "@/lib/crm/tipos";
 import type { Empresa } from "@/lib/empresa";
@@ -47,6 +49,7 @@ export function Cartao({
   arrastavel?: boolean;
 }) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: lead.id, disabled: !arrastavel });
+  const navigate = useNavigate();
   const origem = useRef<{ x: number; y: number } | null>(null);
   const cor = corDaCategoria(lead.categoria, faixas);
   const disposicao = rotuloDisposicao(lead.disposicao);
@@ -91,6 +94,7 @@ export function Cartao({
           aoMover={aoMover}
           aoIniciar={podeIniciar ? () => aoCadencia("iniciar") : undefined}
           aoRetomar={lead.cadencia_status === "pausada" ? () => aoCadencia("retomar") : undefined}
+          aoLigar={() => void navigate({ to: "/ligacao/$leadId", params: { leadId: lead.id } })}
         />
         <AcaoRapida titulo={whats ? "Abrir WhatsApp" : "Lead sem telefone"} desabilitado={!whats} aoClicar={() => { if (whats) window.open(whats, "_blank", "noopener,noreferrer"); }}>
           <WhatsIcone />
@@ -103,7 +107,12 @@ export function Cartao({
         <QuadradoCategoria categoria={lead.categoria} cor={cor} />
         <p className="mt-px text-[13px] leading-tight font-bold break-words">{lead.nome}</p>
       </div>
-      <div className="mt-2"><SeloEmpresa empresa={empresas.find((empresa) => empresa.id === lead.organizacao_id)} /></div>
+      <div className="mt-2 flex flex-wrap items-center gap-1.5">
+        <SeloEmpresa empresa={empresas.find((empresa) => empresa.id === lead.organizacao_id)} />
+        {etapa?.chave === "reuniao_agendada" && reuniaoBlindada(lead.bant) ? (
+          <span className="inline-flex items-center gap-1 rounded-[4px] border border-ok/40 bg-ok/10 px-1.5 py-0.5 text-[10px] font-semibold text-ok" title="O lead confirmou as 3 respostas do blindar"><ShieldCheck className="size-3" />Blindada</span>
+        ) : null}
+      </div>
       <div className="mt-2 border-y border-line-soft py-2"><InfoCadencia lead={lead} etapa={etapa} /></div>
 
       {arroba ? <p className="mt-1.5 truncate text-[12px] text-muted">{arroba}</p> : null}

@@ -5,6 +5,7 @@ import {
   MessageCircle, Mic, Pause, Phone, Play, Video, X,
 } from "lucide-react";
 import { toast } from "sonner";
+import { Link } from "@tanstack/react-router";
 import { supabaseBrowser } from "@/lib/supabase/client";
 import {
   diaFortaleza, formatarHorarioAcao, lerPassoCadencia, minutosAteAmanha8,
@@ -53,6 +54,7 @@ export function PainelCadencia({
   const [observacao, setObservacao] = useState("");
   const [tentouLigar, setTentouLigar] = useState(false);
   const [proximoPasso, setProximoPasso] = useState(false);
+  const [atendeu, setAtendeu] = useState(false);
   const [concluido, setConcluido] = useState(false);
   const [carregando, setCarregando] = useState(false);
   const [processando, setProcessando] = useState(false);
@@ -96,6 +98,7 @@ export function PainelCadencia({
   useEffect(() => {
     setTentouLigar(false);
     setProximoPasso(false);
+    setAtendeu(false);
     setConcluido(false);
     setObservacao("");
     if (leadId) void carregar();
@@ -112,6 +115,7 @@ export function PainelCadencia({
       });
       if (error) throw error;
       if (respondeu) {
+        setAtendeu(true);
         toast.success(tipoAcao === "retorno" ? "Retorno atendido. Defina o próximo passo." : "Lead em Contatado. Defina o próximo passo.");
         await carregar();
         setProximoPasso(true);
@@ -288,6 +292,13 @@ export function PainelCadencia({
             {carregando ? (
               <div className="flex min-h-48 items-center justify-center gap-2 text-sm text-muted"><Loader2 className="size-4 animate-spin" /> Carregando ação</div>
             ) : proximoPasso && leadId ? (
+              <>
+              {atendeu ? (
+                <Link to="/ligacao/$leadId" params={{ leadId }} search={{ origem: "fila" }} onClick={aoFechar}
+                  className="mb-4 flex h-11 w-full items-center justify-center gap-2 rounded-md bg-red text-[14px] font-semibold text-white hover:opacity-90">
+                  <Phone className="size-4" />Abrir roteiro da ligação
+                </Link>
+              ) : null}
               <BlocoProximoPasso
                 leadId={leadId} processando={processando} atalho={atalhoRetorno} data={dataRetorno} nota={notaRetorno}
                 aoAtalho={setAtalhoRetorno} aoData={setDataRetorno} aoNota={setNotaRetorno}
@@ -295,6 +306,7 @@ export function PainelCadencia({
                 aoMover={aoMover ? (chave) => aoMover(leadId, chave) : undefined} opcoesMover={opcoesMover}
                 aoFinalizar={() => void finalizarAcompanhamento()}
               />
+              </>
             ) : concluido ? (
               <div className="rounded-lg border border-ok/30 bg-ok/5 p-5 text-center"><CheckCircle2 className="mx-auto mb-3 size-7 text-ok" /><p className="text-[13px] font-semibold text-ok">Ação concluída</p><p className="mt-1 text-[12px] text-muted">A fila e o card serão atualizados automaticamente.</p></div>
             ) : tipoAcao === "confirmar_reuniao" ? (

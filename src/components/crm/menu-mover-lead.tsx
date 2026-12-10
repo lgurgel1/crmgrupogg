@@ -1,5 +1,5 @@
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
-import { ArrowLeftRight, Check, Play } from "lucide-react";
+import { ArrowLeftRight, Check, Phone, Play } from "lucide-react";
 import type { Etapa } from "@/lib/crm/tipos";
 import { cn } from "@/lib/utils";
 
@@ -9,6 +9,7 @@ export function MenuMoverLead({
   aoMover,
   aoIniciar,
   aoRetomar,
+  aoLigar,
   titulo = "Mover lead de etapa",
   className,
 }: {
@@ -17,6 +18,7 @@ export function MenuMoverLead({
   aoMover: (chave: string) => void;
   aoIniciar?: () => void;
   aoRetomar?: () => void;
+  aoLigar?: () => void;
   titulo?: string;
   className?: string;
 }) {
@@ -45,6 +47,14 @@ export function MenuMoverLead({
           onClick={(event) => event.stopPropagation()}
           className="z-[90] min-w-[190px] rounded-lg border border-line bg-bg-card p-1 shadow-2xl"
         >
+          {aoLigar ? (
+            <>
+              <DropdownMenu.Item onSelect={aoLigar} className="flex cursor-pointer items-center gap-2 rounded-md px-2.5 py-2 text-[12px] font-semibold text-text outline-none focus:bg-bg-soft">
+                <Phone className="size-3.5 text-red" /> Iniciar ligação
+              </DropdownMenu.Item>
+              <DropdownMenu.Separator className="my-1 h-px bg-line" />
+            </>
+          ) : null}
           <DropdownMenu.Label className="px-2.5 py-2 text-[10px] font-bold tracking-wider text-dim uppercase">Mover para</DropdownMenu.Label>
           {etapas.map((etapa) => (
             <DropdownMenu.Item

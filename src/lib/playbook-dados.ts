@@ -2,7 +2,7 @@
 import { supabaseBrowser } from "@/lib/supabase/client";
 import type { DocPlaybook } from "@/lib/playbook";
 
-const COLUNAS = "id,organizacao_id,slug,titulo,descricao,categoria,ordem,etapas_chaves,conteudo_md,ativo,atualizado_em";
+const COLUNAS = "id,organizacao_id,slug,titulo,descricao,categoria,ordem,etapas_chaves,conteudo_md,ativo,atualizado_em,modo_ligacao";
 
 export async function carregarDocumentos(): Promise<DocPlaybook[]> {
   const { data, error } = await supabaseBrowser().from("playbook_documentos").select(COLUNAS).order("ordem");
@@ -67,4 +67,17 @@ export async function trocarOrdem(a: DocPlaybook, b: DocPlaybook) {
   ]);
   if (r1.error) throw r1.error;
   if (r2.error) throw r2.error;
+}
+
+/** Documentos ativos da empresa usados no Modo ligação: roteiros marcados e documentos de apoio pelo slug. */
+export async function carregarDocumentosLigacao(organizacaoId: string, slugsApoio: string[]): Promise<DocPlaybook[]> {
+  const { data, error } = await supabaseBrowser()
+    .from("playbook_documentos")
+    .select(COLUNAS)
+    .eq("organizacao_id", organizacaoId)
+    .eq("ativo", true)
+    .or(`modo_ligacao.eq.true,slug.in.(${slugsApoio.join(",")})`)
+    .order("ordem");
+  if (error) throw error;
+  return (data ?? []) as DocPlaybook[];
 }

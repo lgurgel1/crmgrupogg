@@ -270,3 +270,8 @@ body { font-size: 14px; }
 .playbook-md th, .playbook-md td { padding: 8px 12px; border-top: 1px solid var(--line-soft); vertical-align: top; min-width: 120px; }
 .playbook-md tr:first-child th { border-top: 0; }
 .trecho-destacado { background: color-mix(in oklab, var(--warn) 22%, transparent); border-radius: 4px; transition: background 0.4s; }
+
+/* Playbook: instruções "(espera responder)" e caixas de dica 📌/⚠️ */
+.playbook-md .instrucao-playbook { display: flex; align-items: center; gap: 6px; font-size: 12px; font-style: normal; color: var(--dim); }
+.playbook-md .dica-playbook { display: flex; gap: 10px; border: 1px solid color-mix(in oklab, var(--warn) 35%, transparent); background: color-mix(in oklab, var(--warn) 7%, transparent); border-radius: 8px; padding: 10px 12px; font-size: 13px; color: var(--text); }
+.playbook-md .dica-playbook svg { color: var(--warn); }

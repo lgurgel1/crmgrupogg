@@ -1,8 +1,9 @@
 import { useMemo, useState, type ReactNode } from "react";
 import ReactMarkdown, { type Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
-import { Check, Copy } from "lucide-react";
+import { Check, Copy, Lightbulb, Pause } from "lucide-react";
 import { toast } from "sonner";
+import { removerMarcadores } from "@/lib/modo-ligacao";
 import { extrairTitulos, preencherScript, textoDoScript, type LeadParaScript } from "@/lib/playbook";
 
 type No = { type: string; value?: string; children?: No[]; data?: Record<string, unknown> };
@@ -32,7 +33,9 @@ function remarkCampos() {
   };
 }
 
-export function Markdown({ md, cor, lead }: { md: string; cor: string; lead?: LeadParaScript }) {
+export function Markdown({ md: bruto, cor, lead }: { md: string; cor: string; lead?: LeadParaScript | undefined }) {
+  // os marcadores <!-- etapa:... --> nunca aparecem na tela
+  const md = useMemo(() => removerMarcadores(bruto), [bruto]);
   const idsPorLinha = useMemo(() => new Map(extrairTitulos(md).map((t) => [t.linha, t.id])), [md]);
   const componentes = useMemo<Components>(() => {
     const titulo = (Tag: "h2" | "h3") =>
@@ -47,6 +50,16 @@ export function Markdown({ md, cor, lead }: { md: string; cor: string; lead?: Le
         const ini = node?.position?.start.offset ?? 0;
         const fim = node?.position?.end.offset ?? 0;
         return <CardScript texto={textoDoScript(md.slice(ini, fim))} cor={cor} lead={lead}>{children}</CardScript>;
+      },
+      p: ({ node, children }) => {
+        const bruto = md.slice(node?.position?.start.offset ?? 0, node?.position?.end.offset ?? 0).trim();
+        if (/^([*_])\(.+\)\1$/s.test(bruto)) {
+          return <p className="instrucao-playbook"><Pause className="size-3.5 shrink-0" aria-hidden />{bruto.slice(1, -1)}</p>;
+        }
+        if (/^(📌|⚠️|⚠)/u.test(bruto)) {
+          return <div className="dica-playbook"><Lightbulb className="mt-0.5 size-4 shrink-0" aria-hidden /><p>{children}</p></div>;
+        }
+        return <p>{children}</p>;
       },
       table: ({ children }) => <div className="tabela-playbook rolagem-fina"><table>{children}</table></div>,
       a: ({ href, children }) => <a href={href} target={href?.startsWith("#") ? undefined : "_blank"} rel="noreferrer">{children}</a>,

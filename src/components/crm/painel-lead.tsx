@@ -24,6 +24,7 @@ import { AreaTexto, Entrada } from "@/components/ui/campo";
 import { dataBr, dataHoraBr } from "@/lib/operacao";
 import { CampoAutosave } from "@/components/crm/campo-autosave";
 import { PlaybookDaEtapa } from "@/components/playbook/playbook-da-etapa";
+import { QualificacaoLigacao } from "@/components/ligacao/qualificacao-ligacao";
 import {
   arrobaInstagram,
   chaveBusca,
@@ -476,6 +477,8 @@ export function PainelLead({
                     ) : null}
                   </div>
                 )}
+
+                <QualificacaoLigacao leadId={lead.id} bant={lead.bant} briefing={lead.briefing_closer} />
 
                 <PlaybookDaEtapa organizacaoId={lead.organizacao_id} etapaChave={etapa?.chave} lead={{ nome: lead.nome, empresa: lead.empresa, segmento: lead.segmento }} />
 

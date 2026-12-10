@@ -10,6 +10,7 @@ import {
 } from "@/lib/playbook";
 import { carregarDocumentos, carregarNomesEtapas, criarDocumento, definirAtivo, salvarDocumento, trocarOrdem } from "@/lib/playbook-dados";
 import { Markdown } from "@/components/playbook/markdown";
+import { UsarNumaLigacao } from "@/components/ligacao/escolher-lead";
 import { IndiceSecoes } from "@/components/playbook/indice-secoes";
 import { Botao } from "@/components/ui/botao";
 import { Selo } from "@/components/ui/selo";
@@ -186,6 +187,7 @@ export function TelaPlaybook({ empresa, empresas, slug, q }: { empresa: Empresa;
                   {atual.descricao ? <p className="mt-1.5 text-[13px] text-muted">{atual.descricao}</p> : null}
                 </div>
                 <div className="flex items-center gap-1.5">
+                  {atual.modo_ligacao && atual.ativo ? <UsarNumaLigacao roteiro={atual.slug} /> : null}
                   <Botao tamanho="sm" onClick={() => setEditando(true)}><Pencil />Editar</Botao>
                   <MenuDocumento
                     doc={atual}
