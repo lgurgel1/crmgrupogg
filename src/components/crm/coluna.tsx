@@ -29,6 +29,7 @@ export function Coluna({
   regras: Regra[];
   selecionados: Set<string>;
   aoAlternarSelecao: (id: string) => void;
+  /** Recebe a CHAVE da etapa (ex.: "tentando_contato"), não o id. */
   aoMover: (id: string, chave: string) => void;
   aoCadencia: (id: string, acao: "iniciar" | "retomar") => void;
   aoAbrir: (id: string) => void;

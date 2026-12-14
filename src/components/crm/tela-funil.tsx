@@ -243,6 +243,11 @@ export function TelaFunil({ base, empresa, empresas }: { base: BaseFunil; empres
     if (destino) solicitarMovimento([leadId], destino.chave);
   }, [leads, base.etapas, consolidado, solicitarMovimento]);
 
+  // Menu "Mover para" do card: recebe a chave da etapa (não o id da coluna).
+  const moverLeadPorChave = useCallback((leadId: string, chave: string) => {
+    solicitarMovimento([leadId], chave);
+  }, [solicitarMovimento]);
+
   const agendarPeloCard = useCallback((leadId: string) => {
     const lead = leads.find((item) => item.id === leadId) ?? (leadExterno?.id === leadId ? leadExterno : null);
     const destino = lead ? destinoPorChave(lead, "reuniao_agendada") : undefined;
@@ -376,7 +381,7 @@ export function TelaFunil({ base, empresa, empresas }: { base: BaseFunil; empres
           etapas={etapas} etapasTodas={base.etapas} leads={filtrados} colunaPorEtapa={colunaPorEtapa} empresas={empresas}
           faixas={base.faixas} regras={base.regras} selecionados={selecionados}
           aoAlternarSelecao={(id) => setSelecionados((atuais) => { const proximo = new Set(atuais); if (proximo.has(id)) proximo.delete(id); else proximo.add(id); return proximo; })}
-          aoMover={moverLead} aoCadencia={(id, acao) => void acaoCadencia(id, acao)} aoAbrir={setAbertoId}
+          aoMover={moverLead} aoMoverPorChave={moverLeadPorChave} aoCadencia={(id, acao) => void acaoCadencia(id, acao)} aoAbrir={setAbertoId}
           aoSalvarValor={(id, valor) => void atualizarLead(id, { valor_negociacao: valor }).catch(() => {})}
           aoAgendar={agendarPeloCard} aoAnotar={setNotaId}
         />

@@ -45,6 +45,7 @@ export function Quadro({
   selecionados,
   aoAlternarSelecao,
   aoMover,
+  aoMoverPorChave,
   aoCadencia,
   aoAbrir,
   aoSalvarValor,
@@ -61,6 +62,7 @@ export function Quadro({
   selecionados: Set<string>;
   aoAlternarSelecao: (id: string) => void;
   aoMover: (leadId: string, etapaDestino: string) => void;
+  aoMoverPorChave: (leadId: string, etapaChave: string) => void;
   aoCadencia: (id: string, acao: "iniciar" | "retomar") => void;
   aoAbrir: (id: string) => void;
   aoSalvarValor: (id: string, valor: number | null) => void;
@@ -144,7 +146,7 @@ export function Quadro({
             leads={(colunas[etapa.id] ?? []).map((id) => porId.get(id)).filter((lead): lead is LeadCompleto => Boolean(lead))}
             selecionados={selecionados}
             aoAlternarSelecao={aoAlternarSelecao}
-            aoMover={aoMover}
+            aoMover={aoMoverPorChave}
             aoCadencia={aoCadencia}
             aoAbrir={aoAbrir}
             aoSalvarValor={aoSalvarValor}
