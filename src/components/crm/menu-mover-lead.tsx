@@ -1,5 +1,5 @@
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
-import { ArrowLeftRight, CalendarClock, Check, Phone, Play } from "lucide-react";
+import { ArrowLeftRight, CalendarClock, Check, Phone, Play, Trash2 } from "lucide-react";
 import type { Etapa } from "@/lib/crm/tipos";
 import { cn } from "@/lib/utils";
 
@@ -11,6 +11,7 @@ export function MenuMoverLead({
   aoRetomar,
   aoLigar,
   aoRetorno,
+  aoApagar,
   titulo = "Mover lead de etapa",
   className,
 }: {
@@ -21,6 +22,7 @@ export function MenuMoverLead({
   aoRetomar?: () => void;
   aoLigar?: () => void;
   aoRetorno?: () => void;
+  aoApagar?: () => void;
   titulo?: string;
   className?: string;
 }) {
@@ -86,6 +88,14 @@ export function MenuMoverLead({
             <DropdownMenu.Item onSelect={aoIniciar} className="flex cursor-pointer items-center gap-2 rounded-md px-2.5 py-2 text-[12px] text-muted outline-none focus:bg-bg-soft focus:text-text">
               <Play className="size-3.5" /> Iniciar follow up
             </DropdownMenu.Item>
+          ) : null}
+          {aoApagar ? (
+            <>
+              <DropdownMenu.Separator className="my-1 h-px bg-line" />
+              <DropdownMenu.Item onSelect={aoApagar} className="flex cursor-pointer items-center gap-2 rounded-md px-2.5 py-2 text-[12px] font-semibold text-red outline-none hover:bg-red/10 focus:bg-red/10">
+                <Trash2 className="size-3.5" /> Apagar lead
+              </DropdownMenu.Item>
+            </>
           ) : null}
         </DropdownMenu.Content>
       </DropdownMenu.Portal>

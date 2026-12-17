@@ -20,6 +20,7 @@ export function Coluna({
   aoSalvarValor,
   aoAgendar,
   aoAnotar,
+  aoApagar,
 }: {
   etapa: Etapa;
   etapasTodas: Etapa[];
@@ -36,6 +37,7 @@ export function Coluna({
   aoSalvarValor: (id: string, valor: number | null) => void;
   aoAgendar: (id: string) => void;
   aoAnotar: (id: string) => void;
+  aoApagar: (id: string) => void;
 }) {
   const { setNodeRef, isOver } = useDroppable({ id: etapa.id, data: { tipo: "coluna", etapaId: etapa.id } });
   const somaFechada = etapa.tipo === "ganho" ? leads.reduce((total, lead) => total + (lead.valor_fechado ?? 0), 0) : null;
@@ -74,6 +76,7 @@ export function Coluna({
               aoSalvarValor={(valor) => aoSalvarValor(lead.id, valor)}
               aoAgendar={() => aoAgendar(lead.id)}
               aoAnotar={() => aoAnotar(lead.id)}
+              aoApagar={() => aoApagar(lead.id)}
             />
           ))}
         </SortableContext>

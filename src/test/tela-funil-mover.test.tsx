@@ -83,4 +83,21 @@ describe("TelaFunil: Mover para pelo card", () => {
     });
     expect(rpc).toHaveBeenCalledWith("mover_lead_etapa", expect.objectContaining({ p_lead_id: "lead-1", p_etapa_chave: "tentando_contato" }));
   });
+
+  it("apaga o lead pelo menu do card depois de confirmar", async () => {
+    render(<TelaFunil base={base} empresa={empresa} empresas={[empresa]} />);
+    const gatilho = await screen.findByRole("button", { name: "Mover lead de etapa" });
+    await act(async () => { fireEvent.pointerDown(gatilho, { button: 0, ctrlKey: false, pointerType: "mouse" }); });
+    const item = await screen.findByRole("menuitem", { name: "Apagar lead" });
+    await act(async () => {
+      fireEvent.pointerDown(item, { button: 0, pointerType: "mouse" });
+      fireEvent.pointerUp(item, { button: 0, pointerType: "mouse" });
+      fireEvent.click(item);
+    });
+    await screen.findByText("Apagar Lucas?");
+    expect(rpc).not.toHaveBeenCalledWith("excluir_leads_lustro", expect.anything());
+    await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Apagar de vez" })); });
+    expect(rpc).toHaveBeenCalledWith("excluir_leads_lustro", { p_lead_ids: ["lead-1"] });
+    expect(screen.queryByText("Lucas")).not.toBeInTheDocument();
+  });
 });

@@ -46,7 +46,7 @@ describe("menu Mover para do card", () => {
         etapas={etapas} etapasTodas={etapas} leads={[lead]} colunaPorEtapa={{ "e-novo": "e-novo", "e-follow": "e-follow" }}
         empresas={[]} faixas={[]} regras={[]} selecionados={new Set()} aoAlternarSelecao={vi.fn()}
         aoMover={aoMover} aoMoverPorChave={aoMoverPorChave} aoCadencia={vi.fn()} aoAbrir={aoAbrir}
-        aoSalvarValor={vi.fn()} aoAgendar={vi.fn()} aoAnotar={vi.fn()}
+        aoSalvarValor={vi.fn()} aoAgendar={vi.fn()} aoAnotar={vi.fn()} aoApagar={vi.fn()}
       />,
     );
     const gatilho = screen.getByRole("button", { name: "Mover lead de etapa" });

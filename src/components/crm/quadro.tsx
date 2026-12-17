@@ -51,6 +51,7 @@ export function Quadro({
   aoSalvarValor,
   aoAgendar,
   aoAnotar,
+  aoApagar,
 }: {
   etapas: Etapa[];
   etapasTodas: Etapa[];
@@ -68,6 +69,7 @@ export function Quadro({
   aoSalvarValor: (id: string, valor: number | null) => void;
   aoAgendar: (id: string) => void;
   aoAnotar: (id: string) => void;
+  aoApagar: (id: string) => void;
 }) {
   const porId = useMemo(() => new Map(leads.map((lead) => [lead.id, lead])), [leads]);
   const agrupado = useMemo(() => {
@@ -152,6 +154,7 @@ export function Quadro({
             aoSalvarValor={aoSalvarValor}
             aoAgendar={aoAgendar}
             aoAnotar={aoAnotar}
+            aoApagar={aoApagar}
           />
         ))}
       </div>

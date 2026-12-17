@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "@/lib/navegar";
-import { Loader2, X } from "lucide-react";
+import { Loader2, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 import { supabaseBrowser } from "@/lib/supabase/client";
 import { carregarLeads, recarregarLead } from "@/lib/crm/dados";
+import { excluirLeads, textoConfirmacaoExclusao } from "@/lib/crm/excluir";
 import { baixarCsv, montarCsv } from "@/lib/crm/csv";
 import type { ChaveExigente } from "@/lib/funil";
 import { usePeriodo } from "@/lib/usar-periodo";
@@ -34,6 +35,7 @@ import { DialogoTransicao, type DadosTransicao } from "@/components/crm/dialogo-
 import { Vazio } from "@/components/ui/vazio";
 import { Botao } from "@/components/ui/botao";
 import { Selecao } from "@/components/ui/selecao";
+import { Dialogo } from "@/components/ui/dialogo";
 
 type Transicao = { leadIds: string[]; etapaDestino: string; chave: ChaveExigente };
 
@@ -57,6 +59,8 @@ export function TelaFunil({ base, empresa, empresas }: { base: BaseFunil; empres
   const [notaId, setNotaId] = useState<string | null>(null);
   const [transicao, setTransicao] = useState<Transicao | null>(null);
   const [salvandoTransicao, setSalvandoTransicao] = useState(false);
+  const [exclusao, setExclusao] = useState<string[] | null>(null);
+  const [apagando, setApagando] = useState(false);
 
   const agendarPedido = params.get("agendar") === "reuniao" ? params.get("lead") : null;
   const moverPedido = params.get("mover");
@@ -318,17 +322,44 @@ export function TelaFunil({ base, empresa, empresas }: { base: BaseFunil; empres
     }
   }
 
+  function solicitarExclusao(ids: string[]) {
+    const unicos = [...new Set(ids)].filter((id) => leads.some((lead) => lead.id === id) || leadExterno?.id === id);
+    if (unicos.length > 0) setExclusao(unicos);
+  }
+
+  async function confirmarExclusao() {
+    if (!exclusao) return;
+    const ids = exclusao;
+    const anteriores = leads;
+    setApagando(true);
+    setLeads((atuais) => atuais.filter((lead) => !ids.includes(lead.id)));
+    try {
+      const apagados = await excluirLeads(ids);
+      setExclusao(null);
+      setSelecionados((atual) => { const novo = new Set(atual); ids.forEach((id) => novo.delete(id)); return novo; });
+      if (abertoId && ids.includes(abertoId)) setAbertoId(null);
+      if (leadExterno && ids.includes(leadExterno.id)) setLeadExterno(null);
+      toast.success(apagados === 1 ? "Lead apagado." : `${apagados} leads apagados.`);
+    } catch (e: unknown) {
+      setLeads(anteriores);
+      toast.error("Não foi possível apagar.", { description: e instanceof Error ? e.message : "Tente novamente." });
+    } finally {
+      setApagando(false);
+    }
+  }
+
+  // O painel do lead já pede confirmação própria; aqui só executa.
   async function excluirLead(id: string) {
     const anteriores = leads;
     setLeads((atuais) => atuais.filter((lead) => lead.id !== id));
     setAbertoId(null);
-    const { error } = await supabaseBrowser().from("leads_lustro").delete().eq("id", id);
-    if (error) {
+    try {
+      await excluirLeads([id]);
+      toast.success("Lead apagado.");
+    } catch (e: unknown) {
       setLeads(anteriores);
-      toast.error("Não foi possível excluir o lead.", { description: error.message });
-      return;
+      toast.error("Não foi possível apagar o lead.", { description: e instanceof Error ? e.message : "Tente novamente." });
     }
-    toast.success("Lead excluído.");
   }
 
   const filtrados = useMemo(() => {
@@ -383,7 +414,7 @@ export function TelaFunil({ base, empresa, empresas }: { base: BaseFunil; empres
           aoAlternarSelecao={(id) => setSelecionados((atuais) => { const proximo = new Set(atuais); if (proximo.has(id)) proximo.delete(id); else proximo.add(id); return proximo; })}
           aoMover={moverLead} aoMoverPorChave={moverLeadPorChave} aoCadencia={(id, acao) => void acaoCadencia(id, acao)} aoAbrir={setAbertoId}
           aoSalvarValor={(id, valor) => void atualizarLead(id, { valor_negociacao: valor }).catch(() => {})}
-          aoAgendar={agendarPeloCard} aoAnotar={setNotaId}
+          aoAgendar={agendarPeloCard} aoAnotar={setNotaId} aoApagar={(id) => solicitarExclusao([id])}
         />
       ) : (
         <Lista leads={filtrados} etapas={base.etapas} empresas={empresas} closers={base.closers} faixas={base.faixas} aoAbrir={setAbertoId} />
@@ -393,6 +424,7 @@ export function TelaFunil({ base, empresa, empresas }: { base: BaseFunil; empres
         <div className="fixed bottom-5 left-1/2 z-40 flex w-[calc(100%-2rem)] max-w-[620px] -translate-x-1/2 flex-wrap items-center justify-center gap-3 rounded-xl border border-line bg-bg-card px-4 py-3 shadow-2xl">
           <span className="text-[13px] font-semibold">{selecionados.size} selecionados</span>
           <Selecao valor="" aoMudar={(chave) => solicitarMovimento([...selecionados], chave)} placeholder="Mover para" aria-label="Mover leads selecionados" opcoes={etapas.map((etapa) => ({ valor: etapa.chave, rotulo: etapa.nome }))} />
+          <Botao variante="perigo" tamanho="sm" onClick={() => solicitarExclusao([...selecionados])}><Trash2 />Apagar</Botao>
           <Botao variante="fantasma" tamanho="sm" onClick={() => setSelecionados(new Set())}><X />Limpar seleção</Botao>
         </div>
       ) : null}
@@ -406,6 +438,33 @@ export function TelaFunil({ base, empresa, empresas }: { base: BaseFunil; empres
         etapa={etapaTransicao} closers={closersLeadTransicao} salvando={salvandoTransicao} aoConfirmar={confirmarTransicao} aoCancelar={() => setTransicao(null)}
         aoIrParaBastao={() => { const id = transicao?.leadIds[0]; setTransicao(null); if (id) router.push(`/propostas/bastao?lead=${id}`); }}
       />
+      {exclusao ? (() => {
+        const nomes = exclusao.map((id) => (leads.find((lead) => lead.id === id) ?? (leadExterno?.id === id ? leadExterno : null))?.nome ?? "Lead");
+        const texto = textoConfirmacaoExclusao(nomes);
+        return (
+          <Dialogo
+            aberto
+            aoFechar={() => { if (!apagando) setExclusao(null); }}
+            titulo={texto.titulo}
+            descricao={texto.descricao}
+            rodape={<>
+              <Botao variante="fantasma" tamanho="sm" disabled={apagando} onClick={() => setExclusao(null)}>Cancelar</Botao>
+              <Botao variante="perigo" tamanho="sm" disabled={apagando} onClick={() => void confirmarExclusao()}>
+                {apagando ? <Loader2 className="animate-spin" /> : <Trash2 />}Apagar de vez
+              </Botao>
+            </>}
+          >
+            {nomes.length > 1 ? (
+              <ul className="list-disc space-y-1 pl-5 text-[12px] text-muted">
+                {nomes.slice(0, 8).map((nome, i) => <li key={`${nome}-${i}`}>{nome}</li>)}
+                {nomes.length > 8 ? <li>e mais {nomes.length - 8}</li> : null}
+              </ul>
+            ) : (
+              <p className="text-[12px] text-muted">Se a pessoa só preencheu o formulário de propósito, você também pode mover para a etapa Troll e manter o registro.</p>
+            )}
+          </Dialogo>
+        );
+      })() : null}
     </div>
   );
 }

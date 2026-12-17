@@ -32,6 +32,7 @@ export function Cartao({
   aoSalvarValor,
   aoAgendar,
   aoAnotar,
+  aoApagar,
   arrastavel = true,
 }: {
   lead: LeadCompleto;
@@ -48,6 +49,7 @@ export function Cartao({
   aoSalvarValor: (valor: number | null) => void;
   aoAgendar: () => void;
   aoAnotar: () => void;
+  aoApagar?: () => void;
   arrastavel?: boolean;
 }) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: lead.id, disabled: !arrastavel });
@@ -97,6 +99,7 @@ export function Cartao({
           aoIniciar={podeIniciar ? () => aoCadencia("iniciar") : undefined}
           aoRetomar={lead.cadencia_status === "pausada" ? () => aoCadencia("retomar") : undefined}
           aoLigar={() => void navigate({ to: "/ligacao/$leadId", params: { leadId: lead.id } })}
+          aoApagar={aoApagar}
           aoRetorno={etapa && ETAPAS_COM_RETORNO.includes(etapa.chave) ? () => { const r = lead.acoes_cadencia.find((a) => a.tipo_acao === "retorno"); abrirSeletorRetorno(lead.id, r ? valorInicialRetorno(r.proxima_acao_em, r.retorno_nota) : undefined); } : undefined}
         />
         <AcaoRapida titulo={whats ? "Abrir WhatsApp" : "Lead sem telefone"} desabilitado={!whats} aoClicar={() => { if (whats) window.open(whats, "_blank", "noopener,noreferrer"); }}>
