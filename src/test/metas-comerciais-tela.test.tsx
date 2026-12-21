@@ -41,3 +41,15 @@ describe("tela de metas comerciais", () => {
     expect(screen.getAllByText("R$ 4.800,00").length).toBeGreaterThan(0);
   });
 });
+
+describe("definir metas", () => {
+  it("o botão fica habilitado e abre o formulário", async () => {
+    const { fireEvent } = await import("@testing-library/react");
+    render(<MetasComerciais />);
+    const botao = await screen.findByRole("button", { name: /Definir metas/ });
+    expect(botao).not.toBeDisabled();
+    fireEvent.click(botao);
+    expect(await screen.findByRole("button", { name: "Salvar metas" })).toBeInTheDocument();
+    expect(screen.getByLabelText("Meta de Vendas")).toHaveValue(6);
+  });
+});

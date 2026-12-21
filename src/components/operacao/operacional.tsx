@@ -3,10 +3,10 @@ import { useState } from "react";
 import { supabaseBrowser } from "@/lib/supabase/client";
 import { dataBr, dinheiro, hoje } from "@/lib/operacao";
 import { Botao } from "@/components/ui/botao";
-import { Campo, Entrada, AreaTexto } from "@/components/ui/campo";
 import { Dialogo } from "@/components/ui/dialogo";
 import { NovoClienteBotao } from "./novo-cliente";
 import { ClienteDetalhe } from "./cliente-detalhe";
+import { TarefaDialogo } from "./tarefa-dialogo";
 import { useEmpresas } from "@/lib/empresa";
 import {
   Cabecalho,
@@ -31,16 +31,11 @@ export function Operacional({
   const clientes = useTabela("clientes_lustro"),
     tarefas = useTabela("tarefas_lustro"),
     financeiro = useTabela("financeiro_lustro");
-  const { lista: empresas } = useEmpresas();
+  const { lista: empresas, atual: empresaAtual } = useEmpresas();
   const [filtro, setFiltro] = useState(""),
     [aberto, setAberto] = useState(false),
     [selecionado, setSelecionado] = useState("");
-  const [titulo, setTitulo] = useState(""),
-    [descricao, setDescricao] = useState(""),
-    [cliente, setCliente] = useState(""),
-    [prazo, setPrazo] = useState(""),
-    [prioridade, setPrioridade] = useState("media"),
-    [responsavel, setResponsavel] = useState("");
+  const [tarefaId, setTarefaId] = useState("");
   const { salvar, salvando } = useSalvar(() => {
     tarefas.recarregar();
     clientes.recarregar();
@@ -50,6 +45,7 @@ export function Operacional({
     atrasada = (t: (typeof lista)[number]) =>
       t.status !== "concluida" && Boolean(t.prazo && t.prazo < hoje());
   const atual = clientes.dados.find((c) => c.id === selecionado);
+  const tarefaAberta = tarefas.dados.find((t) => t.id === tarefaId) ?? null;
   const mover = (id: string, status: string) =>
     salvar(() =>
       supabaseBrowser().from("tarefas_lustro").update({ status }).eq("id", id),
@@ -172,7 +168,9 @@ export function Operacional({
                         onDragStart={(e) =>
                           e.dataTransfer.setData("text/plain", t.id)
                         }
-                        className="cursor-grab rounded-lg border border-line bg-bg-card p-3"
+                        onClick={() => setTarefaId(t.id)}
+                        title="Clique para editar"
+                        className="cursor-pointer rounded-lg border border-line bg-bg-card p-3 transition-colors hover:border-line-forte"
                       >
                         <h3 className="text-sm font-bold">{t.titulo}</h3>
                         <p className="mt-1 text-xs text-muted">
@@ -185,7 +183,7 @@ export function Operacional({
                           </p>
                         )}
                         <p className="mt-3 text-xs text-dim">
-                          Prioridade {t.prioridade || "não definida"} /{" "}
+                          Prioridade {{ alta: "alta", media: "média", baixa: "baixa" }[t.prioridade ?? ""] ?? "não definida"} /{" "}
                           {t.responsavel || "Sem responsável"}
                         </p>
                         <p
@@ -193,11 +191,13 @@ export function Operacional({
                         >
                           {t.prazo ? `Prazo: ${dataBr(t.prazo)}` : "Sem prazo"}
                         </p>
-                        <Escolha
-                          valor={t.status}
-                          aoMudar={(v) => void mover(t.id, v)}
-                          opcoes={ESTADOS}
-                        />
+                        <div onClick={(e) => e.stopPropagation()}>
+                          <Escolha
+                            valor={t.status}
+                            aoMudar={(v) => void mover(t.id, v)}
+                            opcoes={ESTADOS}
+                          />
+                        </div>
                       </article>
                     ))}
                 </div>
@@ -211,87 +211,15 @@ export function Operacional({
           </div>
         </>
       )}
-      <Dialogo
-        aberto={aberto}
-        aoFechar={() => !salvando && setAberto(false)}
-        titulo="Nova tarefa"
-      >
-        <form
-          className="space-y-4"
-          onSubmit={async (e) => {
-            e.preventDefault();
-            if (
-              await salvar(() =>
-                supabaseBrowser()
-                  .from("tarefas_lustro")
-                  .insert({
-                    titulo: titulo.trim(),
-                    descricao: descricao.trim() || null,
-                    cliente_id: cliente || null,
-                    prazo: prazo || null,
-                    prioridade,
-                    responsavel: responsavel.trim() || null,
-                    status: "a_fazer",
-                  }),
-              )
-            ) {
-              setTitulo("");
-              setDescricao("");
-            }
-          }}
-        >
-          <Campo rotulo="TÍTULO">
-            <Entrada
-              required
-              value={titulo}
-              onChange={(e) => setTitulo(e.target.value)}
-            />
-          </Campo>
-          <Campo rotulo="CLIENTE">
-            <Escolha
-              valor={cliente}
-              aoMudar={setCliente}
-              opcoes={clientes.dados}
-              todos="Sem cliente"
-            />
-          </Campo>
-          <Campo rotulo="DESCRIÇÃO">
-            <AreaTexto
-              rows={3}
-              value={descricao}
-              onChange={(e) => setDescricao(e.target.value)}
-            />
-          </Campo>
-          <Campo rotulo="RESPONSÁVEL">
-            <Entrada
-              value={responsavel}
-              onChange={(e) => setResponsavel(e.target.value)}
-            />
-          </Campo>
-          <div className="grid grid-cols-2 gap-3">
-            <Campo rotulo="PRAZO">
-              <Entrada
-                type="date"
-                value={prazo}
-                onChange={(e) => setPrazo(e.target.value)}
-              />
-            </Campo>
-            <Campo rotulo="PRIORIDADE">
-              <Escolha
-                valor={prioridade}
-                aoMudar={setPrioridade}
-                opcoes={["alta", "media", "baixa"].map((id) => ({
-                  id,
-                  nome: id,
-                }))}
-              />
-            </Campo>
-          </div>
-          <Botao variante="primario" type="submit" disabled={salvando}>
-            Criar tarefa
-          </Botao>
-        </form>
-      </Dialogo>
+      <TarefaDialogo
+        aberto={aberto || Boolean(tarefaAberta)}
+        tarefa={tarefaAberta}
+        clientes={clientes.dados}
+        empresas={empresas.filter((e) => !e.consolidadora)}
+        consolidada={Boolean(empresaAtual?.consolidadora)}
+        aoFechar={() => { setAberto(false); setTarefaId(""); }}
+        aoSalvar={() => { tarefas.recarregar(); setAberto(false); setTarefaId(""); }}
+      />
       <Dialogo
         aberto={Boolean(atual)}
         aoFechar={() => setSelecionado("")}

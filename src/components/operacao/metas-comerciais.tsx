@@ -8,7 +8,7 @@ import { Link } from "@/lib/navegar";
 import { Entrada } from "@/components/ui/campo";
 import { Botao } from "@/components/ui/botao";
 import { Dialogo } from "@/components/ui/dialogo";
-import { Cabecalho, Estado, erroMensagem, useTabela } from "./base";
+import { Cabecalho, Escolha, Estado, erroMensagem, useTabela } from "./base";
 import {
   CATEGORIAS_PADRAO,
   INDICADORES,
@@ -39,7 +39,7 @@ export function MetasComerciais() {
   const metas = useTabela("metas_lustro");
   const midia = useTabela("investimento_midia_lustro");
   const faixas = useTabela("scoring_faixas_lustro");
-  const { atual } = useEmpresas();
+  const { atual, operacionais } = useEmpresas();
   const consolidada = Boolean(atual?.consolidadora);
   const [linhas, setLinhas] = useState<LinhaFunil[] | null>(null);
   const [erroFunil, setErroFunil] = useState("");
@@ -82,7 +82,7 @@ export function MetasComerciais() {
         descricao="Defina as metas do mês e acompanhe o funil com os números reais do CRM: cada lead conta uma vez em cada etapa que alcançou, na data em que chegou nela. Leads na etapa Troll ou com etiqueta Teste ficam de fora."
       >
         <Entrada aria-label="Mês das metas" type="month" value={mes} onChange={(e) => e.target.value && setMes(e.target.value)} className="w-44" />
-        <Botao variante="primario" onClick={() => setEditando(true)} disabled={consolidada} title={consolidada ? "Escolha VoaTech ou Lustro no seletor de empresa para editar as metas" : undefined}>
+        <Botao variante="primario" onClick={() => setEditando(true)}>
           <Pencil /> Definir metas
         </Botao>
       </Cabecalho>
@@ -90,7 +90,7 @@ export function MetasComerciais() {
       {consolidada ? (
         <p className="mb-5 flex items-start gap-2 rounded-lg border border-line bg-bg-soft px-4 py-3 text-[12px] text-muted">
           <Info className="mt-0.5 size-4 shrink-0" />
-          Você está na visão do Grupo GG: os números e as metas somam todas as empresas. Para definir as metas, escolha VoaTech ou Lustro no seletor de empresa, no topo do menu lateral.
+          Você está na visão do Grupo GG: os números e as metas somam todas as empresas. Em "Definir metas" você escolhe de qual empresa é a meta.
         </p>
       ) : null}
 
@@ -163,7 +163,9 @@ export function MetasComerciais() {
         {editando ? (
           <FormMetas
             mes={mes}
-            atuais={Object.fromEntries(INDICADORES.map((i) => [i.id, metas.dados.find((m) => m.area === "comercial" && m.periodo === `${mes}-01` && m.indicador === i.id && m.closer_id === null) ?? null]))}
+            metas={metas.dados}
+            empresas={consolidada ? operacionais : []}
+            empresaInicial={consolidada ? (operacionais.find((e) => e.slug === "voatech")?.id ?? operacionais[0]?.id ?? "") : (atual?.id ?? "")}
             aoSalvar={() => {
               metas.recarregar();
               setEditando(false);
@@ -339,11 +341,20 @@ function LeadsPorCategoria({ linhasMes, categorias, cores }: { linhasMes: LinhaF
 }
 
 type MetaSalva = { id: string; alvo: number } | null;
+type LinhaMeta = { id: string; area: string; periodo: string; indicador: string; alvo: number; closer_id: string | null; organizacao_id: string | null };
 
-function FormMetas({ mes, atuais, aoSalvar }: { mes: string; atuais: Record<string, MetaSalva>; aoSalvar: () => void }) {
-  const [valores, setValores] = useState<Record<string, string>>(() =>
-    Object.fromEntries(INDICADORES.map((i) => [i.id, atuais[i.id] ? String(atuais[i.id]?.alvo) : ""])),
-  );
+function FormMetas({ mes, metas, empresas, empresaInicial, aoSalvar }: { mes: string; metas: LinhaMeta[]; empresas: { id: string; nome: string }[]; empresaInicial: string; aoSalvar: () => void }) {
+  const [empresa, setEmpresa] = useState(empresaInicial);
+  const atuaisDa = (org: string): Record<string, MetaSalva> =>
+    Object.fromEntries(
+      INDICADORES.map((i) => [
+        i.id,
+        metas.find((m) => m.area === "comercial" && m.periodo === `${mes}-01` && m.indicador === i.id && m.closer_id === null && (!empresas.length || m.organizacao_id === org)) ?? null,
+      ]),
+    );
+  const atuais = atuaisDa(empresa);
+  const valoresDe = (a: Record<string, MetaSalva>) => Object.fromEntries(INDICADORES.map((i) => [i.id, a[i.id] ? String(a[i.id]?.alvo) : ""]));
+  const [valores, setValores] = useState<Record<string, string>>(() => valoresDe(atuais));
   const [salvando, setSalvando] = useState(false);
   async function salvar() {
     setSalvando(true);
@@ -366,7 +377,7 @@ function FormMetas({ mes, atuais, aoSalvar }: { mes: string; atuais: Record<stri
           const { error } = await db.from("metas_lustro").update({ alvo }).eq("id", atual.id);
           if (error) throw error;
         } else {
-          const { error } = await db.from("metas_lustro").insert({ area: "comercial", periodo: `${mes}-01`, indicador: i.id, alvo, closer_id: null });
+          const { error } = await db.from("metas_lustro").insert({ area: "comercial", periodo: `${mes}-01`, indicador: i.id, alvo, closer_id: null, ...(empresas.length ? { organizacao_id: empresa } : {}) });
           if (error) throw error;
         }
       }
@@ -380,6 +391,12 @@ function FormMetas({ mes, atuais, aoSalvar }: { mes: string; atuais: Record<stri
   }
   return (
     <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); void salvar(); }}>
+      {empresas.length ? (
+        <label className="mb-2 grid grid-cols-[1fr_200px] items-center gap-3 border-b border-line-soft pb-4">
+          <span className="text-[13px] font-semibold">Empresa</span>
+          <Escolha valor={empresa} aoMudar={(id) => { setEmpresa(id); setValores(valoresDe(atuaisDa(id))); }} opcoes={empresas} />
+        </label>
+      ) : null}
       {INDICADORES.map((i) => (
         <label key={i.id} className="grid grid-cols-[1fr_150px] items-center gap-3">
           <span>
