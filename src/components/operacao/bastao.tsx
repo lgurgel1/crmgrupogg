@@ -1,138 +1,147 @@
-
-import { useState } from "react";
-import { useSearchParams, useRouter } from "@/lib/navegar";
+import { useMemo, useState } from "react";
+import { useSearchParams, useRouter, Link } from "@/lib/navegar";
 import { supabaseBrowser } from "@/lib/supabase/client";
 import { hoje, dinheiro } from "@/lib/operacao";
 import { Botao } from "@/components/ui/botao";
 import { Campo, Entrada, AreaTexto } from "@/components/ui/campo";
 import { Cabecalho, Escolha, Estado, useSalvar, useTabela } from "./base";
+
+/** Chave da etapa "Fechamento" no funil (a etapa depois da reunião realizada). */
+export const CHAVE_FECHAMENTO = "reuniao_realizada";
+
+/** Só aparecem leads na etapa Fechamento que ainda não viraram cliente (e o lead que veio pelo link, se houver). */
+export function leadsParaBastao<L extends { id: string; etapa_id: string }>(
+  leads: L[],
+  etapas: { id: string; chave: string }[],
+  clientes: { lead_id: string | null }[],
+  leadDoLink?: string | null,
+) {
+  const fechamento = new Set(etapas.filter((e) => e.chave === CHAVE_FECHAMENTO).map((e) => e.id));
+  const jaClientes = new Set(clientes.map((c) => c.lead_id).filter(Boolean));
+  return leads.filter((l) => !jaClientes.has(l.id) && (fechamento.has(l.etapa_id) || l.id === leadDoLink));
+}
+
+type Rpc = (fn: string, args: Record<string, unknown>) => PromiseLike<{ data: unknown; error: { message: string } | null }>;
+
 export function Bastao() {
   const params = useSearchParams(),
     router = useRouter();
   const leads = useTabela("leads_lustro"),
-    clientes = useTabela("clientes_lustro");
-  const [leadId, setLead] = useState(params.get("lead") ?? "");
+    clientes = useTabela("clientes_lustro"),
+    etapas = useTabela("etapas_lustro");
+  const leadDoLink = params.get("lead");
+  const [leadId, setLead] = useState(leadDoLink ?? "");
   const [plano, setPlano] = useState("");
   const [mensal, setMensal] = useState("");
   const [total, setTotal] = useState("");
+  const [totalEditado, setTotalEditado] = useState(false);
   const [inicio, setInicio] = useState(hoje);
-  const [meses, setMeses] = useState("12");
+  const [meses, setMeses] = useState("3");
+  const [pago, setPago] = useState("");
+  const [dataPagamento, setDataPagamento] = useState(hoje);
   const [responsavel, setResponsavel] = useState("");
   const [briefing, setBriefing] = useState("");
   const { salvar, salvando } = useSalvar(() => {
     clientes.recarregar();
     router.push("/operacional/clientes");
   });
-  const elegiveis = leads.dados.filter(
-    (l) => !clientes.dados.some((c) => c.lead_id === l.id),
+  const elegiveis = useMemo(
+    () => leadsParaBastao(leads.dados, etapas.dados, clientes.dados, leadDoLink).sort((a, b) => a.nome.localeCompare(b.nome)),
+    [leads.dados, etapas.dados, clientes.dados, leadDoLink],
   );
+  const lead = elegiveis.find((l) => l.id === leadId);
+  const totalSugerido = Number(mensal) > 0 && Number(meses) > 0 ? String(Math.round(Number(mensal) * Number(meses) * 100) / 100) : "";
+  const totalFinal = totalEditado ? total : totalSugerido;
+  const valorPago = Number(pago) || 0;
+
   return (
-    <Estado fontes={[leads, clientes]}>
+    <Estado fontes={[leads, clientes, etapas]}>
       <Cabecalho
         titulo="Passagem de bastão"
-        descricao="Feche o contrato, envie o briefing ao operacional e gere as mensalidades em uma única operação."
+        descricao="Escolha um lead que está em Fechamento, registre o contrato e envie para o operacional. O lead vai para Ganho, vira cliente e as mensalidades entram no financeiro."
       />
       <form
         className="max-w-2xl space-y-5 rounded-lg border border-line bg-bg-card p-6"
         onSubmit={async (e) => {
           e.preventDefault();
+          const rpc = supabaseBrowser().rpc as unknown as Rpc;
           await salvar(() =>
-            supabaseBrowser().rpc("passagem_de_bastao_lustro", {
-              p_lead_id: leadId,
-              p_plano: plano.trim(),
-              p_valor_mensal: Number(mensal),
-              p_valor_fechado: Number(total),
-              p_inicio: inicio,
-              p_meses: Number(meses),
-              p_responsavel: responsavel.trim(),
-              p_briefing: briefing.trim(),
+            rpc("passagem_de_bastao_v2", {
+              p_dados: {
+                lead_id: leadId,
+                plano: plano.trim(),
+                valor_mensal: Number(mensal),
+                valor_fechado: Number(totalFinal),
+                inicio,
+                meses: Number(meses),
+                valor_pago: valorPago,
+                data_pagamento: valorPago > 0 ? dataPagamento : "",
+                responsavel: responsavel.trim(),
+                briefing: briefing.trim(),
+              },
             }),
           );
         }}
       >
-        <Campo rotulo="LEAD">
-          <Escolha
-            valor={leadId}
-            aoMudar={setLead}
-            opcoes={elegiveis}
-            todos="Selecione o lead"
-          />
+        <Campo rotulo="LEAD EM FECHAMENTO">
+          <Escolha valor={leadId} aoMudar={setLead} opcoes={elegiveis} todos={elegiveis.length ? "Selecione o lead" : "Nenhum lead em Fechamento"} />
         </Campo>
-        <Campo rotulo="PLANO">
-          <Entrada
-            required
-            value={plano}
-            onChange={(e) => setPlano(e.target.value)}
-          />
+        {!elegiveis.length ? (
+          <p className="rounded-[6px] border border-line bg-bg-soft px-4 py-3 text-[12px] text-muted">
+            Nenhum lead está na etapa Fechamento agora. Mova o lead para Fechamento no{" "}
+            <Link href="/crm" className="text-red hover:underline">CRM</Link> depois da reunião e ele aparece aqui.
+          </p>
+        ) : lead ? (
+          <p className="rounded-[6px] border border-line bg-bg-soft px-4 py-3 text-[12px] text-muted">
+            {lead.empresa ? <>{lead.empresa} · </> : null}
+            {lead.telefone ?? "sem telefone"}
+            {lead.instagram ? <> · {lead.instagram}</> : null}
+            {lead.categoria ? <> · Categoria {lead.categoria}</> : null}
+          </p>
+        ) : null}
+
+        <Campo rotulo="PLANO / SERVIÇO">
+          <Entrada required value={plano} onChange={(e) => setPlano(e.target.value)} placeholder="Ex.: Tráfego + CRM + Treinamento" />
         </Campo>
         <div className="grid gap-4 sm:grid-cols-2">
           <Campo rotulo="VALOR MENSAL (R$)">
-            <Entrada
-              type="number"
-              min="0.01"
-              step="0.01"
-              required
-              value={mensal}
-              onChange={(e) => setMensal(e.target.value)}
-            />
+            <Entrada type="number" inputMode="decimal" min="0.01" step="0.01" required value={mensal} onChange={(e) => setMensal(e.target.value)} />
           </Campo>
-          <Campo rotulo="VALOR TOTAL FECHADO (R$)">
-            <Entrada
-              type="number"
-              min="0.01"
-              step="0.01"
-              required
-              value={total}
-              onChange={(e) => setTotal(e.target.value)}
-            />
+          <Campo rotulo="DURAÇÃO (MESES)">
+            <div className="flex gap-2">
+              <Entrada type="number" min="1" max="120" required value={meses} onChange={(e) => setMeses(e.target.value)} className="w-20" />
+              {["1", "3", "6", "12"].map((m) => (
+                <Botao key={m} type="button" tamanho="sm" variante={meses === m ? "primario" : "secundario"} className="h-9" onClick={() => setMeses(m)}>
+                  {m}
+                </Botao>
+              ))}
+            </div>
           </Campo>
-          <Campo rotulo="INÍCIO">
-            <Entrada
-              type="date"
-              required
-              value={inicio}
-              onChange={(e) => setInicio(e.target.value)}
-            />
+          <Campo rotulo="VALOR TOTAL FECHADO (R$)" dica={totalEditado ? undefined : "Calculado: mensal × meses. Pode alterar."}>
+            <Entrada type="number" inputMode="decimal" min="0.01" step="0.01" required value={totalFinal} onChange={(e) => { setTotalEditado(true); setTotal(e.target.value); }} />
           </Campo>
-          <Campo rotulo="DURAÇÃO EM MESES">
-            <Entrada
-              type="number"
-              min="1"
-              max="120"
-              required
-              value={meses}
-              onChange={(e) => setMeses(e.target.value)}
-            />
+          <Campo rotulo="INÍCIO DO CONTRATO">
+            <Entrada type="date" required value={inicio} onChange={(e) => setInicio(e.target.value)} />
+          </Campo>
+          <Campo rotulo="VALOR JÁ PAGO (R$)" dica="Deixe vazio se ainda não pagou.">
+            <Entrada type="number" inputMode="decimal" min="0" step="0.01" value={pago} onChange={(e) => setPago(e.target.value)} placeholder="0,00" />
+          </Campo>
+          <Campo rotulo="DATA DO PAGAMENTO">
+            <Entrada type="date" required={valorPago > 0} disabled={valorPago <= 0} value={dataPagamento} onChange={(e) => setDataPagamento(e.target.value)} />
           </Campo>
         </div>
-        <Campo rotulo="RESPONSÁVEL OPERACIONAL">
-          <Entrada
-            required
-            value={responsavel}
-            onChange={(e) => setResponsavel(e.target.value)}
-          />
+        <Campo rotulo="RESPONSÁVEL OPERACIONAL (OPCIONAL)">
+          <Entrada value={responsavel} onChange={(e) => setResponsavel(e.target.value)} />
         </Campo>
-        <Campo rotulo="BRIEFING">
-          <AreaTexto
-            required
-            rows={6}
-            value={briefing}
-            onChange={(e) => setBriefing(e.target.value)}
-          />
+        <Campo rotulo="BRIEFING (OPCIONAL)">
+          <AreaTexto rows={5} value={briefing} onChange={(e) => setBriefing(e.target.value)} placeholder="O que foi vendido, combinados da call, dores do cliente..." />
         </Campo>
         <p className="text-sm text-muted">
-          Serão geradas {meses || 0} mensalidades, totalizando{" "}
-          {dinheiro(Number(mensal) * Number(meses))}. O valor total fechado fica
-          registrado na venda.
+          Serão geradas {meses || 0} mensalidades de {dinheiro(Number(mensal) || 0)}, totalizando {dinheiro((Number(mensal) || 0) * (Number(meses) || 0))}.
+          {valorPago > 0 ? ` As mensalidades cobertas pelos ${dinheiro(valorPago)} já pagos entram como pagas.` : ""}
         </p>
-        <Botao
-          type="submit"
-          variante="primario"
-          disabled={salvando || !elegiveis.some((l) => l.id === leadId)}
-        >
-          {salvando
-            ? "Registrando contrato..."
-            : "Confirmar fechamento e passagem"}
+        <Botao type="submit" variante="primario" disabled={salvando || !lead}>
+          {salvando ? "Registrando contrato..." : "Confirmar fechamento e passagem"}
         </Botao>
       </form>
     </Estado>

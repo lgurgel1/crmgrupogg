@@ -62,7 +62,7 @@ export const NAVEGACAO: GrupoNav[] = [
     secao: "Gestão",
     itens: [
       { href: "/operacional/clientes", rotulo: "Clientes", descricao: "clientes ativos e recém-convertidos", icone: UserPlus },
-      { href: "/metas/comercial", rotulo: "Metas comerciais", descricao: "reuniões, vendas e faturamento do time", icone: Target },
+      { href: "/metas/comercial", rotulo: "Metas comerciais", descricao: "metas do mês e funil de vendas", icone: Target },
       { href: "/metas/financeiro", rotulo: "Metas financeiras", descricao: "faturamento, margem e caixa", icone: Coins },
     ],
   },

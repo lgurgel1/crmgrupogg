@@ -6,6 +6,7 @@ import { Botao } from "@/components/ui/botao";
 import { Campo, Entrada, AreaTexto } from "@/components/ui/campo";
 import { Dialogo } from "@/components/ui/dialogo";
 import { NovoClienteBotao } from "./novo-cliente";
+import { ClienteDetalhe } from "./cliente-detalhe";
 import { useEmpresas } from "@/lib/empresa";
 import {
   Cabecalho,
@@ -28,7 +29,8 @@ export function Operacional({
   somenteClientes?: boolean;
 }) {
   const clientes = useTabela("clientes_lustro"),
-    tarefas = useTabela("tarefas_lustro");
+    tarefas = useTabela("tarefas_lustro"),
+    financeiro = useTabela("financeiro_lustro");
   const { lista: empresas } = useEmpresas();
   const [filtro, setFiltro] = useState(""),
     [aberto, setAberto] = useState(false),
@@ -53,12 +55,12 @@ export function Operacional({
       supabaseBrowser().from("tarefas_lustro").update({ status }).eq("id", id),
     );
   return (
-    <Estado fontes={[clientes, tarefas]}>
+    <Estado fontes={[clientes, tarefas, financeiro]}>
       <Cabecalho
         titulo={somenteClientes ? "Clientes" : "Operacional"}
         descricao={
           somenteClientes
-            ? ""
+            ? "Clique em um cliente para ver e editar todos os dados dele."
             : "Acompanhe as entregas, os prazos e a execução por cliente."
         }
       >
@@ -123,10 +125,10 @@ export function Operacional({
               <td>{empresas.find(e => e.id === c.organizacao_id)?.nome ?? "—"}</td>
               <td>{c.plano}</td>
               <td>{dinheiro(c.valor_mensal || 0)}</td>
-              <td>{c.valor_pago == null ? "—" : dinheiro(c.valor_pago)}</td>
+              <td>{c.valor_pago == null ? <span className="text-dim">Não informado</span> : dinheiro(c.valor_pago)}</td>
               <td>{dataBr(c.inicio_contrato)}</td>
               <td>{dataBr(c.fim_contrato)}</td>
-              <td>{c.status}</td>
+              <td>{{ onboarding: "Onboarding", ativo: "Ativo", pausado: "Pausado", encerrado: "Encerrado" }[c.status] ?? c.status}</td>
               <td>{c.responsavel}</td>
             </tr>
           ))}
@@ -294,92 +296,22 @@ export function Operacional({
         aberto={Boolean(atual)}
         aoFechar={() => setSelecionado("")}
         titulo={atual?.nome || "Cliente"}
-        descricao={atual?.empresa || "Dados do cliente"}
-        largura={640}
+        descricao="Clique em qualquer campo para editar e depois em Salvar alterações."
+        largura={720}
       >
         {atual && (
-          <div className="space-y-5">
-            <div className="grid gap-3 sm:grid-cols-2">
-              <Campo rotulo="STATUS">
-                <Escolha
-                  valor={atual.status}
-                  aoMudar={(status) =>
-                    void salvar(() =>
-                      supabaseBrowser()
-                        .from("clientes_lustro")
-                        .update({ status })
-                        .eq("id", atual.id),
-                    )
-                  }
-                  opcoes={["onboarding", "ativo", "pausado", "encerrado"].map(
-                    (id) => ({ id, nome: id }),
-                  )}
-                />
-              </Campo>
-              <Campo rotulo="RESPONSÁVEL">
-                <Entrada
-                  defaultValue={atual.responsavel || ""}
-                  onBlur={(e) => {
-                    if (e.target.value !== atual.responsavel)
-                      void salvar(() =>
-                        supabaseBrowser()
-                          .from("clientes_lustro")
-                          .update({ responsavel: e.target.value || null })
-                          .eq("id", atual.id),
-                      );
-                  }}
-                />
-              </Campo>
-            </div>
-            <p className="text-sm text-muted">
-              Empresa do grupo: {empresas.find(e => e.id === atual.organizacao_id)?.nome ?? "—"}<br />
-              Sócio / contato: {atual.nome}<br />
-              Telefone: {atual.telefone || "Não informado"}
-              <br />
-              E-mail: {atual.email || "Não informado"}<br />
-              CNPJ: {atual.cnpj || "Não informado"}<br />
-              Cidade: {atual.cidade || "Não informado"}<br />
-              Instagram: {atual.instagram || "Não informado"}
-            </p>
-            <dl className="grid gap-3 text-sm sm:grid-cols-2">
-              <div><dt className="text-muted">Faturamento mensal da empresa</dt><dd>{atual.faturamento_mensal == null ? "Não informado" : dinheiro(atual.faturamento_mensal)}</dd></div>
-              <div><dt className="text-muted">Valor já pago</dt><dd>{atual.valor_pago == null ? "Não informado" : dinheiro(atual.valor_pago)}</dd></div>
-              <div><dt className="text-muted">Data do pagamento</dt><dd>{dataBr(atual.data_pagamento)}</dd></div>
-              <div><dt className="text-muted">Duração do contrato</dt><dd>{atual.duracao_contrato_meses ? `${atual.duracao_contrato_meses} meses` : "Não informada"}</dd></div>
-              <div><dt className="text-muted">Início do contrato</dt><dd>{dataBr(atual.inicio_contrato)}</dd></div>
-              <div><dt className="text-muted">Fim do contrato</dt><dd>{dataBr(atual.fim_contrato)}</dd></div>
-            </dl>
-            <Campo rotulo="NPS INFORMADO (0 A 10)">
-              <Entrada key={atual.id} type="number" min="0" max="10" step="1" defaultValue={atual.nps ?? ""} disabled={salvando} onBlur={e => {
-                const nps = e.target.value === "" ? null : Number(e.target.value);
-                if ((nps === null || (nps >= 0 && nps <= 10)) && nps !== atual.nps) void salvar(() => supabaseBrowser().from("clientes_lustro").update({ nps }).eq("id", atual.id));
-              }} />
-            </Campo>
-            <Campo rotulo="BRIEFING">
-              <p className="whitespace-pre-wrap rounded border border-line p-4 text-sm text-muted">
-                {atual.briefing || "Nenhum briefing informado."}
-              </p>
-            </Campo>
-            <h3 className="label-secao">Entregas do cliente</h3>
-            {tarefas.dados
-              .filter((t) => t.cliente_id === atual.id)
-              .map((t) => (
-                <div
-                  key={t.id}
-                  className="flex justify-between border-b border-line py-2 text-sm"
-                >
-                  <span>{t.titulo}</span>
-                  <span className="text-muted">
-                    {ESTADOS.find((s) => s.id === t.status)?.nome}
-                  </span>
-                </div>
-              ))}
-            {!tarefas.dados.some((t) => t.cliente_id === atual.id) && (
-              <p className="text-sm text-muted">
-                Nenhuma tarefa cadastrada para este cliente.
-              </p>
-            )}
-          </div>
+          <ClienteDetalhe
+            key={atual.id + atual.atualizado_em}
+            cliente={atual}
+            empresaNome={empresas.find((e) => e.id === atual.organizacao_id)?.nome ?? "Empresa"}
+            financeiro={financeiro.dados}
+            tarefas={tarefas.dados.filter((t) => t.cliente_id === atual.id)}
+            aoSalvar={() => {
+              clientes.recarregar();
+              financeiro.recarregar();
+              setSelecionado("");
+            }}
+          />
         )}
       </Dialogo>
     </Estado>

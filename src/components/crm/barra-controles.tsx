@@ -21,6 +21,7 @@ export function BarraControles({
   busca,
   aoBuscar,
   categoria,
+  contagemCategorias,
   aoFiltrarCategoria,
   faixas,
   closers,
@@ -42,6 +43,7 @@ export function BarraControles({
   busca: string;
   aoBuscar: (v: string) => void;
   categoria: string;
+  contagemCategorias?: Record<string, number>;
   aoFiltrarCategoria: (v: string) => void;
   faixas: Faixa[];
   closers: Closer[];
@@ -110,16 +112,16 @@ export function BarraControles({
         valor={categoria}
         aoMudar={aoFiltrarCategoria}
         tamanho="sm"
-        className="w-[158px]"
+        className="w-[176px]"
         aria-label="Categoria"
         opcoes={[
-          { valor: "", rotulo: "Todas as categorias" },
+          { valor: "", rotulo: contagemCategorias ? `Todas as categorias · ${Object.values(contagemCategorias).reduce((s, n) => s + n, 0)}` : "Todas as categorias" },
           ...faixas.map((f) => ({
             valor: f.categoria,
-            rotulo: `Categoria ${f.categoria}`,
+            rotulo: contagemCategorias ? `Categoria ${f.categoria} · ${contagemCategorias[f.categoria] ?? 0}` : `Categoria ${f.categoria}`,
             cor: f.cor,
           })),
-          { valor: "sem", rotulo: "Sem categoria" },
+          { valor: "sem", rotulo: contagemCategorias ? `Sem categoria · ${contagemCategorias.sem ?? 0}` : "Sem categoria" },
         ]}
       />
 

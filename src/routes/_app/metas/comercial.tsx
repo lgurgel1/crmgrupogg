@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Pagina } from "@/components/layout/pagina";
-import { Metas } from "@/components/operacao/metas";
+import { MetasComerciais } from "@/components/operacao/metas-comerciais";
 
 export const Route = createFileRoute("/_app/metas/comercial")({
   head: () => ({
@@ -13,7 +13,7 @@ export const Route = createFileRoute("/_app/metas/comercial")({
   }),
   component: () => (
     <Pagina>
-      <Metas area="comercial" />
+      <MetasComerciais />
     </Pagina>
   ),
 });

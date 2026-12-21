@@ -362,6 +362,23 @@ export function TelaFunil({ base, empresa, empresas }: { base: BaseFunil; empres
     }
   }
 
+  // Quantos leads de cada categoria há no período e funil escolhidos (para o filtro de categoria).
+  const contagemCategorias = useMemo(() => {
+    const contagem: Record<string, number> = {};
+    for (const lead of filtrarLeadsBase(leads, {
+      empresaId: empresa.consolidadora ? null : empresa.id,
+      funilIds,
+      inicio: periodo.inicio,
+      fim: periodo.fim,
+      ocultarTestes,
+      etiquetas: base.etiquetas,
+    })) {
+      const chave = lead.categoria ?? "sem";
+      contagem[chave] = (contagem[chave] ?? 0) + 1;
+    }
+    return contagem;
+  }, [leads, empresa, funilIds, periodo, ocultarTestes, base.etiquetas]);
+
   const filtrados = useMemo(() => {
     const termo = chaveBusca(busca);
     const digitos = busca.replace(/\D/g, "");
@@ -394,7 +411,7 @@ export function TelaFunil({ base, empresa, empresas }: { base: BaseFunil; empres
     <div className="flex h-full min-h-0 flex-col overflow-hidden">
       <BarraControles
         funis={funisDisponiveis} funilId={funilId} aoTrocarFunil={trocarFunil} empresa={empresa} empresas={empresas}
-        visual={visual} aoTrocarVisual={setVisual} busca={busca} aoBuscar={setBusca} categoria={categoria} aoFiltrarCategoria={setCategoria}
+        visual={visual} aoTrocarVisual={setVisual} busca={busca} aoBuscar={setBusca} categoria={categoria} aoFiltrarCategoria={setCategoria} contagemCategorias={contagemCategorias}
         faixas={base.faixas} closers={closersAtivos} closerId={closerFiltro} aoFiltrarCloser={setCloserFiltro}
         ocultarTestes={ocultarTestes} aoAlternarTestes={alternarTestes} aoNovoLead={() => setNovoAberto(true)}
         aoExportar={() => baixarCsv(montarCsv(filtrados, base.etapas, base.closers))} totalFiltrado={filtrados.length}
