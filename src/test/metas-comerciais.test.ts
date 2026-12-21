@@ -50,9 +50,11 @@ describe("contrato do cliente", () => {
 describe("passagem de bastão", () => {
   const etapas = [{ id: "f", chave: "reuniao_realizada" }, { id: "g", chave: "ganho" }, { id: "n", chave: "novo" }];
   it("lista só leads em Fechamento que ainda não são clientes", () => {
-    const leads = [{ id: "1", etapa_id: "f" }, { id: "2", etapa_id: "n" }, { id: "3", etapa_id: "f" }, { id: "4", etapa_id: "g" }];
-    expect(leadsParaBastao(leads, etapas, [{ lead_id: "3" }]).map((x) => x.id)).toEqual(["1"]);
-    expect(leadsParaBastao(leads, etapas, [], "2").map((x) => x.id)).toEqual(["1", "2", "3"]);
+    const v = "voatech", lu = "lustro";
+    const leads = [{ id: "1", etapa_id: "f", organizacao_id: v }, { id: "2", etapa_id: "n", organizacao_id: v }, { id: "3", etapa_id: "f", organizacao_id: v }, { id: "4", etapa_id: "g", organizacao_id: v }, { id: "5", etapa_id: "f", organizacao_id: lu }];
+    expect(leadsParaBastao(leads, etapas, [{ lead_id: "3" }], null, v).map((x) => x.id)).toEqual(["1"]);
+    expect(leadsParaBastao(leads, etapas, [], "2", v).map((x) => x.id)).toEqual(["1", "2", "3"]);
+    expect(leadsParaBastao(leads, etapas, [], null, lu).map((x) => x.id)).toEqual(["5"]);
   });
 });
 

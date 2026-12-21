@@ -28,7 +28,7 @@ const COLUNAS: { chave: Chave; rotulo: string; direita?: boolean }[] = [
   { chave: "faturamento", rotulo: "Faturamento", direita: true },
   { chave: "etapa", rotulo: "Etapa" },
   { chave: "cadencia", rotulo: "Cadência" },
-  { chave: "closer", rotulo: "Closer" },
+  { chave: "closer", rotulo: "Responsável" },
   { chave: "negociacao", rotulo: "Negociação", direita: true },
   { chave: "recebido", rotulo: "Recebido" },
   { chave: "interacao", rotulo: "Última interação" },

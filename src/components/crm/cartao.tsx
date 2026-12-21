@@ -5,7 +5,8 @@ import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { CalendarPlus, MessageSquarePlus, Phone, ShieldCheck } from "lucide-react";
 import { COR_NIVEL, corDaCategoria, envelhecimento, rotuloDisposicao, textoEnvelhecimento } from "@/lib/funil";
-import type { Etapa, Faixa, LeadCompleto, Regra } from "@/lib/crm/tipos";
+import type { Closer, Etapa, Faixa, LeadCompleto, Regra } from "@/lib/crm/tipos";
+import { SeletorResponsavel } from "@/components/crm/seletor-responsavel";
 import type { Empresa } from "@/lib/empresa";
 import { SeloEmpresa } from "@/components/crm/selo-empresa";
 import { InfoCadencia } from "@/components/crm/info-cadencia";
@@ -33,6 +34,8 @@ export function Cartao({
   aoAgendar,
   aoAnotar,
   aoApagar,
+  closers = [],
+  aoDefinirCloser,
   arrastavel = true,
 }: {
   lead: LeadCompleto;
@@ -50,6 +53,8 @@ export function Cartao({
   aoAgendar: () => void;
   aoAnotar: () => void;
   aoApagar?: () => void;
+  closers?: Closer[];
+  aoDefinirCloser?: (closerId: string | null) => void;
   arrastavel?: boolean;
 }) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: lead.id, disabled: !arrastavel });
@@ -115,6 +120,13 @@ export function Cartao({
       </div>
       <div className="mt-2 flex flex-wrap items-center gap-1.5">
         <SeloEmpresa empresa={empresas.find((empresa) => empresa.id === lead.organizacao_id)} />
+        {aoDefinirCloser ? (
+          <SeletorResponsavel
+            closerId={lead.closer_id}
+            opcoes={closers.filter((c) => c.organizacao_id === lead.organizacao_id && (c.ativo || c.id === lead.closer_id))}
+            aoEscolher={aoDefinirCloser}
+          />
+        ) : null}
         {etapa?.chave === "reuniao_agendada" && reuniaoBlindada(lead.bant) ? (
           <span className="inline-flex items-center gap-1 rounded-[4px] border border-ok/40 bg-ok/10 px-1.5 py-0.5 text-[10px] font-semibold text-ok" title="O lead confirmou as 3 respostas do blindar"><ShieldCheck className="size-3" />Blindada</span>
         ) : null}

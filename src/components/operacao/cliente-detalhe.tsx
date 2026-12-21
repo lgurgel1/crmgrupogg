@@ -7,6 +7,7 @@ import type { Tables } from "@/types/database";
 import { Botao } from "@/components/ui/botao";
 import { Campo, Entrada, AreaTexto } from "@/components/ui/campo";
 import { Escolha, erroMensagem } from "./base";
+import { CampoPlano } from "./campo-plano";
 
 type Cliente = Tables<"clientes_lustro">;
 const STATUS = [
@@ -118,7 +119,7 @@ export function ClienteDetalhe({
 
         <h3 className="border-b border-line pb-2 text-sm font-semibold">Contrato e pagamento</h3>
         <div className="grid gap-3 sm:grid-cols-2">
-          {campo("plano", "PLANO / SERVIÇO")}
+          <div className="sm:col-span-2"><CampoPlano valor={f.plano} aoMudar={(v) => mudar("plano", v)} /></div>
           {campo("valor_mensal", "VALOR MENSAL (R$)", { type: "number", min: "0", step: "0.01", inputMode: "decimal" })}
           {campo("valor_pago", "VALOR JÁ PAGO (R$)", { type: "number", min: "0", step: "0.01", inputMode: "decimal", placeholder: "0,00" })}
           {campo("data_pagamento", "DATA DO PAGAMENTO", { type: "date" })}

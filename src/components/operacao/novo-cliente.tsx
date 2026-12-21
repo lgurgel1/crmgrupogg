@@ -10,6 +10,7 @@ import { definirEmpresa, useEmpresas } from "@/lib/empresa";
 import { hoje } from "@/lib/operacao";
 import { clienteSchema, type NovoCliente } from "@/lib/cliente-schema";
 import { cadastrarCliente } from "@/lib/clientes.functions";
+import { CampoPlano } from "./campo-plano";
 
 export function NovoClienteBotao({ aoSalvar }: { aoSalvar: () => void }) {
   const { operacionais, atual } = useEmpresas();
@@ -54,7 +55,7 @@ function FormularioCliente({ empresas, empresaInicial, aoSalvar }: { empresas: {
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
         {entrada("nome", "NOME DO CLIENTE / CONTATO", true)}{entrada("telefone", "TELEFONE (WHATSAPP)", false, "tel")}
-        {entrada("empresa", "NOME DA EMPRESA (OPCIONAL)")}{entrada("plano", "PLANO / SERVIÇO")}
+        {entrada("empresa", "NOME DA EMPRESA (OPCIONAL)")}<div className="sm:col-span-2"><CampoPlano valor={form.plano} aoMudar={v => mudar("plano", v)} /></div>
         <Campo rotulo="VALOR MENSAL (R$)"><Entrada aria-label="VALOR MENSAL (R$)" type="number" inputMode="decimal" min="0" step="0.01" value={form.valor_mensal ?? ""} onChange={e => mudar("valor_mensal", e.target.value === "" ? null : Number(e.target.value))} /></Campo>
         <Campo rotulo="DURAÇÃO (MESES)"><div className="flex gap-2"><Entrada aria-label="DURAÇÃO DO CONTRATO (MESES)" className="w-20" type="number" required min="1" max="120" value={form.duracao_contrato_meses} onChange={e => mudar("duracao_contrato_meses", Number(e.target.value))} />{[1, 3, 6, 12].map(m => <Botao key={m} type="button" tamanho="sm" className="h-9" variante={form.duracao_contrato_meses === m ? "primario" : "secundario"} onClick={() => mudar("duracao_contrato_meses", m)}>{m}</Botao>)}</div></Campo>
         <Campo rotulo="INÍCIO DO CONTRATO"><Entrada aria-label="INÍCIO DO CONTRATO" type="date" required value={form.inicio_contrato} onChange={e => mudar("inicio_contrato", e.target.value)} /></Campo>

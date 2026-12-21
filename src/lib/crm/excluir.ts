@@ -1,6 +1,4 @@
-import { supabaseBrowser } from "@/lib/supabase/client";
-
-type RespostaRpc = { data: unknown; error: { message: string } | null };
+import { chamarRpc } from "@/lib/crm/rpc";
 
 /**
  * Apaga leads de vez pela RPC `excluir_leads_lustro`, que remove junto o que é
@@ -9,9 +7,7 @@ type RespostaRpc = { data: unknown; error: { message: string } | null };
  */
 export async function excluirLeads(ids: string[]): Promise<number> {
   if (ids.length === 0) return 0;
-  // A RPC é nova; o cast evita depender dos tipos gerados antes da próxima sincronização.
-  const rpc = supabaseBrowser().rpc as unknown as (fn: string, args: Record<string, unknown>) => Promise<RespostaRpc>;
-  const { data, error } = await rpc("excluir_leads_lustro", { p_lead_ids: ids });
+  const { data, error } = await chamarRpc("excluir_leads_lustro", { p_lead_ids: ids });
   if (error) throw new Error(error.message);
   return typeof data === "number" ? data : ids.length;
 }

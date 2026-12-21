@@ -362,6 +362,13 @@ export function TelaFunil({ base, empresa, empresas }: { base: BaseFunil; empres
     }
   }
 
+  // O filtro de responsável compara pelo nome: na visão do grupo, "Lucas" da VoaTech e da Lustro são a mesma pessoa.
+  const nomeDoCloser = useMemo(() => new Map(base.closers.map((closer) => [closer.id, closer.nome])), [base.closers]);
+  const closersDoFiltro = useMemo(() => {
+    const vistos = new Set<string>();
+    return closersAtivos.filter((closer) => (vistos.has(closer.nome) ? false : (vistos.add(closer.nome), true)));
+  }, [closersAtivos]);
+
   // Quantos leads de cada categoria há no período e funil escolhidos (para o filtro de categoria).
   const contagemCategorias = useMemo(() => {
     const contagem: Record<string, number> = {};
@@ -393,12 +400,12 @@ export function TelaFunil({ base, empresa, empresas }: { base: BaseFunil; empres
       if (categoria === "sem" && lead.categoria !== null) return false;
       if (categoria && categoria !== "sem" && lead.categoria !== categoria) return false;
       if (closerFiltro === "sem" && lead.closer_id !== null) return false;
-      if (closerFiltro && closerFiltro !== "sem" && lead.closer_id !== closerFiltro) return false;
+      if (closerFiltro && closerFiltro !== "sem" && nomeDoCloser.get(lead.closer_id ?? "") !== closerFiltro) return false;
       if (!termo) return true;
       return chaveBusca(lead.nome).includes(termo) || chaveBusca(lead.email).includes(termo) || chaveBusca(lead.empresa).includes(termo)
         || (digitos.length >= 4 && normalizarTelefone(lead.telefone).includes(digitos));
     });
-  }, [leads, busca, categoria, closerFiltro, empresa, funilIds, periodo, ocultarTestes, base.etiquetas]);
+  }, [leads, busca, categoria, closerFiltro, nomeDoCloser, empresa, funilIds, periodo, ocultarTestes, base.etiquetas]);
 
   const leadAberto = filtrados.find((lead) => lead.id === abertoId) ?? leads.find((lead) => lead.id === abertoId) ?? (leadExterno?.id === abertoId ? leadExterno : null);
   const leadNota = leads.find((lead) => lead.id === notaId) ?? null;
@@ -412,7 +419,7 @@ export function TelaFunil({ base, empresa, empresas }: { base: BaseFunil; empres
       <BarraControles
         funis={funisDisponiveis} funilId={funilId} aoTrocarFunil={trocarFunil} empresa={empresa} empresas={empresas}
         visual={visual} aoTrocarVisual={setVisual} busca={busca} aoBuscar={setBusca} categoria={categoria} aoFiltrarCategoria={setCategoria} contagemCategorias={contagemCategorias}
-        faixas={base.faixas} closers={closersAtivos} closerId={closerFiltro} aoFiltrarCloser={setCloserFiltro}
+        faixas={base.faixas} closers={closersDoFiltro} closerId={closerFiltro} aoFiltrarCloser={setCloserFiltro}
         ocultarTestes={ocultarTestes} aoAlternarTestes={alternarTestes} aoNovoLead={() => setNovoAberto(true)}
         aoExportar={() => baixarCsv(montarCsv(filtrados, base.etapas, base.closers))} totalFiltrado={filtrados.length}
       />
@@ -432,6 +439,8 @@ export function TelaFunil({ base, empresa, empresas }: { base: BaseFunil; empres
           aoMover={moverLead} aoMoverPorChave={moverLeadPorChave} aoCadencia={(id, acao) => void acaoCadencia(id, acao)} aoAbrir={setAbertoId}
           aoSalvarValor={(id, valor) => void atualizarLead(id, { valor_negociacao: valor }).catch(() => {})}
           aoAgendar={agendarPeloCard} aoAnotar={setNotaId} aoApagar={(id) => solicitarExclusao([id])}
+          closers={base.closers}
+          aoDefinirCloser={(id, closerId) => void atualizarLead(id, { closer_id: closerId }).catch(() => {})}
         />
       ) : (
         <Lista leads={filtrados} etapas={base.etapas} empresas={empresas} closers={base.closers} faixas={base.faixas} aoAbrir={setAbertoId} />

@@ -348,14 +348,14 @@ export function DialogoNovoLead({
             opcoes={etapasOrdenadas.map((etapa) => ({ valor: etapa.id, rotulo: etapa.nome }))}
           />
         </Campo>
-        <Campo rotulo="CLOSER">
+        <Campo rotulo="RESPONSÁVEL (QUEM VAI TRATAR)">
           <Selecao
             valor={closerId}
             aoMudar={setCloserId}
             desabilitado={!empresaDestinoId}
             placeholder="Escolha primeiro a empresa"
             opcoes={[
-              { valor: "", rotulo: "Sem closer" },
+              { valor: "", rotulo: "Sem responsável" },
               ...closersDaEmpresa.map((closer) => ({
                 valor: closer.id,
                 rotulo: closer.nome,

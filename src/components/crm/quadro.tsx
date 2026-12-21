@@ -12,7 +12,7 @@ import {
   type DragStartEvent,
   type CollisionDetection,
 } from "@dnd-kit/core";
-import type { Etapa, Faixa, LeadCompleto, Regra } from "@/lib/crm/tipos";
+import type { Closer, Etapa, Faixa, LeadCompleto, Regra } from "@/lib/crm/tipos";
 import type { Empresa } from "@/lib/empresa";
 import { Coluna } from "@/components/crm/coluna";
 import { CartaoFantasma } from "@/components/crm/cartao-fantasma";
@@ -52,6 +52,8 @@ export function Quadro({
   aoAgendar,
   aoAnotar,
   aoApagar,
+  closers,
+  aoDefinirCloser,
 }: {
   etapas: Etapa[];
   etapasTodas: Etapa[];
@@ -70,6 +72,8 @@ export function Quadro({
   aoAgendar: (id: string) => void;
   aoAnotar: (id: string) => void;
   aoApagar: (id: string) => void;
+  closers?: Closer[];
+  aoDefinirCloser?: (id: string, closerId: string | null) => void;
 }) {
   const porId = useMemo(() => new Map(leads.map((lead) => [lead.id, lead])), [leads]);
   const agrupado = useMemo(() => {
@@ -155,6 +159,8 @@ export function Quadro({
             aoAgendar={aoAgendar}
             aoAnotar={aoAnotar}
             aoApagar={aoApagar}
+            closers={closers}
+            aoDefinirCloser={aoDefinirCloser}
           />
         ))}
       </div>

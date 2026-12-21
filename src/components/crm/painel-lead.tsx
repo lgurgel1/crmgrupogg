@@ -413,11 +413,11 @@ export function PainelLead({
                         aoSalvar={(v) => salvar({ empresa: v.trim() || null })}
                       />
                       <CampoAutosave
-                        rotulo="CLOSER"
+                        rotulo="RESPONSÁVEL (QUEM ESTÁ TRATANDO)"
                         tipo="select"
                         valor={lead.closer_id ?? ""}
                         opcoes={[
-                          { valor: "", rotulo: "Sem closer" },
+                          { valor: "", rotulo: "Sem responsável" },
                           ...closers.map((c) => ({ valor: c.id, rotulo: c.nome })),
                         ]}
                         aoSalvar={(v) => salvar({ closer_id: v || null })}
@@ -482,10 +482,10 @@ export function PainelLead({
                       valor={dataHoraBr(lead.recebido_em)}
                     />
                     <Linha
-                      rotulo="Closer"
+                      rotulo="Responsável"
                       valor={
                         closers.find((c) => c.id === lead.closer_id)?.nome ??
-                        "sem closer"
+                        "sem responsável"
                       }
                     />
                     <Linha

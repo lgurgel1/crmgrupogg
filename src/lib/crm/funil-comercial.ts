@@ -1,4 +1,4 @@
-import { supabaseBrowser } from "@/lib/supabase/client";
+import { chamarRpc } from "@/lib/crm/rpc";
 
 /**
  * Funil comercial das metas. Cada linha vem da RPC `gg_funil_comercial` e diz
@@ -29,12 +29,7 @@ export type IdIndicador = (typeof INDICADORES)[number]["id"];
 export type Totais = Record<IdIndicador, number>;
 
 export async function carregarFunil(inicio: string, fim: string): Promise<LinhaFunil[]> {
-  // RPC nova: o cast evita depender dos tipos gerados antes da próxima sincronização.
-  const rpc = supabaseBrowser().rpc as unknown as (
-    fn: string,
-    args: Record<string, unknown>,
-  ) => Promise<{ data: unknown; error: { message: string } | null }>;
-  const { data, error } = await rpc("gg_funil_comercial", { p_inicio: inicio, p_fim: fim });
+  const { data, error } = await chamarRpc("gg_funil_comercial", { p_inicio: inicio, p_fim: fim });
   if (error) throw new Error(error.message);
   return ((data as LinhaFunil[] | null) ?? []).map((l) => ({ ...l, valor: l.valor == null ? null : Number(l.valor) }));
 }

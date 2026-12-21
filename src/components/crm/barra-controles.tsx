@@ -130,11 +130,11 @@ export function BarraControles({
         aoMudar={aoFiltrarCloser}
         tamanho="sm"
         className="w-[150px]"
-        aria-label="Closer"
+        aria-label="Responsável"
         opcoes={[
-          { valor: "", rotulo: "Todos os closers" },
-          { valor: "sem", rotulo: "Sem closer" },
-          ...closers.map((c) => ({ valor: c.id, rotulo: c.nome, cor: c.cor })),
+          { valor: "", rotulo: "Todos os responsáveis" },
+          { valor: "sem", rotulo: "Sem responsável" },
+          ...closers.map((c) => ({ valor: c.nome, rotulo: c.nome, cor: c.cor })),
         ]}
       />
 

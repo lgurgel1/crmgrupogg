@@ -1,6 +1,6 @@
 import { useDroppable } from "@dnd-kit/core";
 import { SortableContext, verticalListSortingStrategy } from "@dnd-kit/sortable";
-import type { Etapa, Faixa, LeadCompleto, Regra } from "@/lib/crm/tipos";
+import type { Closer, Etapa, Faixa, LeadCompleto, Regra } from "@/lib/crm/tipos";
 import type { Empresa } from "@/lib/empresa";
 import { Cartao } from "@/components/crm/cartao";
 import { cn, formatarMoeda } from "@/lib/utils";
@@ -21,6 +21,8 @@ export function Coluna({
   aoAgendar,
   aoAnotar,
   aoApagar,
+  closers,
+  aoDefinirCloser,
 }: {
   etapa: Etapa;
   etapasTodas: Etapa[];
@@ -38,6 +40,8 @@ export function Coluna({
   aoAgendar: (id: string) => void;
   aoAnotar: (id: string) => void;
   aoApagar: (id: string) => void;
+  closers?: Closer[];
+  aoDefinirCloser?: (id: string, closerId: string | null) => void;
 }) {
   const { setNodeRef, isOver } = useDroppable({ id: etapa.id, data: { tipo: "coluna", etapaId: etapa.id } });
   const somaFechada = etapa.tipo === "ganho" ? leads.reduce((total, lead) => total + (lead.valor_fechado ?? 0), 0) : null;
@@ -77,6 +81,8 @@ export function Coluna({
               aoAgendar={() => aoAgendar(lead.id)}
               aoAnotar={() => aoAnotar(lead.id)}
               aoApagar={() => aoApagar(lead.id)}
+              closers={closers}
+              aoDefinirCloser={aoDefinirCloser ? (c) => aoDefinirCloser(lead.id, c) : undefined}
             />
           ))}
         </SortableContext>

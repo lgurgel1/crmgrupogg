@@ -1,6 +1,8 @@
 import { useMemo, useState } from "react";
 import { useSearchParams, useRouter, Link } from "@/lib/navegar";
-import { supabaseBrowser } from "@/lib/supabase/client";
+import { chamarRpc } from "@/lib/crm/rpc";
+import { useEmpresas } from "@/lib/empresa";
+import { CampoPlano } from "./campo-plano";
 import { hoje, dinheiro } from "@/lib/operacao";
 import { Botao } from "@/components/ui/botao";
 import { Campo, Entrada, AreaTexto } from "@/components/ui/campo";
@@ -10,18 +12,19 @@ import { Cabecalho, Escolha, Estado, useSalvar, useTabela } from "./base";
 export const CHAVE_FECHAMENTO = "reuniao_realizada";
 
 /** Só aparecem leads na etapa Fechamento que ainda não viraram cliente (e o lead que veio pelo link, se houver). */
-export function leadsParaBastao<L extends { id: string; etapa_id: string }>(
+export function leadsParaBastao<L extends { id: string; etapa_id: string; organizacao_id: string | null }>(
   leads: L[],
   etapas: { id: string; chave: string }[],
   clientes: { lead_id: string | null }[],
   leadDoLink?: string | null,
+  empresaId?: string | null,
 ) {
   const fechamento = new Set(etapas.filter((e) => e.chave === CHAVE_FECHAMENTO).map((e) => e.id));
   const jaClientes = new Set(clientes.map((c) => c.lead_id).filter(Boolean));
-  return leads.filter((l) => !jaClientes.has(l.id) && (fechamento.has(l.etapa_id) || l.id === leadDoLink));
+  return leads.filter(
+    (l) => !jaClientes.has(l.id) && (!empresaId || l.organizacao_id === empresaId) && (fechamento.has(l.etapa_id) || l.id === leadDoLink),
+  );
 }
-
-type Rpc = (fn: string, args: Record<string, unknown>) => PromiseLike<{ data: unknown; error: { message: string } | null }>;
 
 export function Bastao() {
   const params = useSearchParams(),
@@ -30,6 +33,12 @@ export function Bastao() {
     clientes = useTabela("clientes_lustro"),
     etapas = useTabela("etapas_lustro");
   const leadDoLink = params.get("lead");
+  const { atual, operacionais } = useEmpresas();
+  const [empresaEscolhida, setEmpresaEscolhida] = useState("");
+  // Na visão do grupo, a passagem é feita para uma empresa por vez (VoaTech por padrão).
+  const empresaId = atual && !atual.consolidadora
+    ? atual.id
+    : empresaEscolhida || leads.dados.find((l) => l.id === leadDoLink)?.organizacao_id || operacionais.find((e) => e.slug === "voatech")?.id || null;
   const [leadId, setLead] = useState(leadDoLink ?? "");
   const [plano, setPlano] = useState("");
   const [mensal, setMensal] = useState("");
@@ -46,8 +55,8 @@ export function Bastao() {
     router.push("/operacional/clientes");
   });
   const elegiveis = useMemo(
-    () => leadsParaBastao(leads.dados, etapas.dados, clientes.dados, leadDoLink).sort((a, b) => a.nome.localeCompare(b.nome)),
-    [leads.dados, etapas.dados, clientes.dados, leadDoLink],
+    () => leadsParaBastao(leads.dados, etapas.dados, clientes.dados, leadDoLink, empresaId).sort((a, b) => a.nome.localeCompare(b.nome)),
+    [leads.dados, etapas.dados, clientes.dados, leadDoLink, empresaId],
   );
   const lead = elegiveis.find((l) => l.id === leadId);
   const totalSugerido = Number(mensal) > 0 && Number(meses) > 0 ? String(Math.round(Number(mensal) * Number(meses) * 100) / 100) : "";
@@ -64,9 +73,8 @@ export function Bastao() {
         className="max-w-2xl space-y-5 rounded-lg border border-line bg-bg-card p-6"
         onSubmit={async (e) => {
           e.preventDefault();
-          const rpc = supabaseBrowser().rpc as unknown as Rpc;
           await salvar(() =>
-            rpc("passagem_de_bastao_v2", {
+            chamarRpc("passagem_de_bastao_v2", {
               p_dados: {
                 lead_id: leadId,
                 plano: plano.trim(),
@@ -83,6 +91,11 @@ export function Bastao() {
           );
         }}
       >
+        {atual?.consolidadora ? (
+          <Campo rotulo="EMPRESA">
+            <Escolha valor={empresaId ?? ""} aoMudar={(id) => { setEmpresaEscolhida(id); setLead(""); }} opcoes={operacionais} />
+          </Campo>
+        ) : null}
         <Campo rotulo="LEAD EM FECHAMENTO">
           <Escolha valor={leadId} aoMudar={setLead} opcoes={elegiveis} todos={elegiveis.length ? "Selecione o lead" : "Nenhum lead em Fechamento"} />
         </Campo>
@@ -100,9 +113,7 @@ export function Bastao() {
           </p>
         ) : null}
 
-        <Campo rotulo="PLANO / SERVIÇO">
-          <Entrada required value={plano} onChange={(e) => setPlano(e.target.value)} placeholder="Ex.: Tráfego + CRM + Treinamento" />
-        </Campo>
+        <CampoPlano valor={plano} aoMudar={setPlano} obrigatorio />
         <div className="grid gap-4 sm:grid-cols-2">
           <Campo rotulo="VALOR MENSAL (R$)">
             <Entrada type="number" inputMode="decimal" min="0.01" step="0.01" required value={mensal} onChange={(e) => setMensal(e.target.value)} />
@@ -140,7 +151,7 @@ export function Bastao() {
           Serão geradas {meses || 0} mensalidades de {dinheiro(Number(mensal) || 0)}, totalizando {dinheiro((Number(mensal) || 0) * (Number(meses) || 0))}.
           {valorPago > 0 ? ` As mensalidades cobertas pelos ${dinheiro(valorPago)} já pagos entram como pagas.` : ""}
         </p>
-        <Botao type="submit" variante="primario" disabled={salvando || !lead}>
+        <Botao type="submit" variante="primario" disabled={salvando || !lead || !plano.trim()}>
           {salvando ? "Registrando contrato..." : "Confirmar fechamento e passagem"}
         </Botao>
       </form>
